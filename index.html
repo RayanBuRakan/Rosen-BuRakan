@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rosen-BuRakan" />
-  <meta name="description" content="Complete single-file English Progressive Web App (PWA) for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with per-tab isolated PDFs, offline autosave, and GitHub Contents API autosave." />
+  <meta name="apple-mobile-web-app-title" content="Rosen's EM 10" />
+  <meta name="description" content="Complete single-file English Progressive Web App (PWA) for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with per-tab isolated PDF upload and viewer windows, dosing calculators, and grounded File AI Assistant." />
   <title>Rosen's Emergency Medicine (10th Edition) — Study PWA</title>
 
   <!-- Typography -->
@@ -125,8 +125,8 @@
 
       const manifestObj = {
         name: "Rosen's Emergency Medicine (10th Edition)",
-        short_name: "Rosen-BuRakan",
-        description: "Self-contained English PWA for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with offline autosave and GitHub Contents API sync.",
+        short_name: "Rosen's EM 10",
+        description: "Self-contained English PWA for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with per-tab isolated PDF storage.",
         start_url: "./",
         display: "standalone",
         background_color: "#0b0e14",
@@ -175,7 +175,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 truncate">
-            Per-tab isolated PDFs (IndexedDB + metadata) • Offline autosave • GitHub Contents API autosave
+            Per-tab isolated PDF upload &amp; viewer • Dosing &amp; clinical calculators • Grounded File AI Assistant
           </p>
         </div>
       </div>
@@ -196,36 +196,9 @@
           <span>Install App</span>
         </button>
 
-        <button id="btn-open-settings" type="button" class="px-3 py-2 rounded-xl bg-slatepanel hover:bg-slateelev text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="Settings, GitHub Autosave, Gemini API &amp; JSON Backup" aria-label="Settings and GitHub Sync">
-          <span>⚙️</span>
-          <span class="hidden md:inline">GitHub &amp; Settings</span>
+        <button id="btn-open-settings" type="button" class="p-2 rounded-xl bg-slatepanel hover:bg-slateelev text-slate-300 border border-slate-700/80 transition" title="Settings, GitHub JSON Autosave &amp; Backup" aria-label="Settings">
+          ⚙️
         </button>
-      </div>
-    </div>
-
-    <!-- Live Autosave Status Bar (Offline + GitHub) -->
-    <div class="bg-slatepanel/90 border-t border-slate-800/80">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="offline-status-badge" class="px-2.5 py-1 rounded-full font-bold border tabular-nums bg-emerald-500/15 text-emerald-300 border-emerald-500/35">
-            💾 Offline Autosaved
-          </span>
-          <span id="github-status-badge" class="px-2.5 py-1 rounded-full font-bold border tabular-nums bg-slate-800 text-slate-300 border-slate-700">
-            🐙 GitHub Auth/Config Needed
-          </span>
-          <span id="sync-detail-text" class="text-[11px] text-slate-400 truncate max-w-xl">
-            Local storage &amp; IndexedDB active • Configure GitHub repo &amp; token in Settings to autosave JSON state.
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <button id="btn-header-sync-github" type="button" class="px-2.5 py-1 rounded-lg bg-gold/15 hover:bg-gold/25 text-goldlight border border-gold/35 font-bold transition">
-            ☁️ Sync Now to GitHub
-          </button>
-          <button id="btn-header-pull-github" type="button" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-slateelev text-sky-300 border border-sky-500/30 font-bold transition">
-            ⬇️ Pull Latest from GitHub
-          </button>
-        </div>
       </div>
     </div>
 
@@ -253,6 +226,9 @@
           <span class="px-2.5 py-1 rounded-lg bg-slatepanel text-goldlight border border-gold/25 font-semibold">
             📄 Total PDFs: <strong id="header-pdf-count-strip">0</strong>
           </span>
+          <span id="header-gh-pill" class="px-2.5 py-1 rounded-lg bg-slatepanel text-amber-300 border border-amber-500/25 font-semibold cursor-pointer" title="Open Settings to configure GitHub JSON autosave">
+            🐙 JSON: Rosen-BuRakan
+          </span>
         </div>
       </div>
     </div>
@@ -268,7 +244,7 @@
           <input
             id="search-input"
             type="search"
-            placeholder="Search chapter number (1–190), clinical topic, drug, dose, formula, red flag, PDF name, or saved note..."
+            placeholder="Search chapter number (1–190), clinical topic, drug, dose, formula, red flag, or saved note..."
             class="w-full bg-obsidian text-slate-100 placeholder-slate-500 border border-slate-700/90 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-xl pl-10 pr-10 py-2.5 text-sm outline-none transition"
           />
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
@@ -378,7 +354,7 @@
               Tab 1 PDFs Only
             </span>
             <span class="text-xs text-slate-400">
-              Isolated per tab: binaries saved offline in IndexedDB; metadata autosaved locally &amp; to GitHub JSON
+              Isolated per tab in IndexedDB — uploading or viewing in Tab N never mixes with Tab M
             </span>
           </div>
           <h4 id="tab-pdf-heading" class="font-display font-extrabold text-base sm:text-lg text-white">
@@ -410,7 +386,7 @@
           Drop PDF file(s) here or click to upload exclusively to Tab 1
         </p>
         <p class="text-[11px] text-slate-400">
-          Stored under <code class="text-goldlight">tabId = <span id="tab-pdf-code-id">1</span></code> in IndexedDB with fallback blob URL handling and clean error messages.
+          Stored under <code class="text-goldlight">tabId = <span id="tab-pdf-code-id">1</span></code> in IndexedDB with fallback blob URL handling and clean error recovery.
         </p>
       </div>
 
@@ -418,7 +394,7 @@
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span id="tab-pdf-list-label" class="font-bold text-goldlight">Saved PDFs in Tab 1 (0)</span>
-          <span class="text-slate-400">Each tab has its own independent PDF list &amp; viewer window</span>
+          <span class="text-slate-400">Each tab maintains its own independent PDF list &amp; viewer</span>
         </div>
         <div id="tab-pdf-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <!-- Populated dynamically for active tab only -->
@@ -522,6 +498,7 @@
         </button>
       </div>
 
+      <!-- Modal Action Controls -->
       <div class="px-4 sm:px-6 py-3 bg-obsidian/90 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
           <button id="study-modal-toggle-complete" type="button" class="px-3.5 py-1.5 rounded-xl border font-bold transition">
@@ -545,6 +522,7 @@
         </div>
       </div>
 
+      <!-- Scrollable Study Content & Personal Notes -->
       <div id="study-modal-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-5">
         <!-- Populated dynamically -->
       </div>
@@ -564,7 +542,7 @@
               Medication Dosing &amp; Clinical Formula Calculators
             </h2>
             <p class="text-xs text-slate-400">
-              Weight/IBW, tidal volume (6–8 mL/kg IBW &amp; 6 mL/kg ARDS), status epilepticus, RSI, trauma/shock/burns with target UOP, anaphylaxis, DKA, adrenal crisis, tetanus/ID, local anesthetics, AG, corrected Na, Winter's formula &amp; NNT
+              Actual/Ideal Body Weight (IBW), tidal volume (6–8 mL/kg IBW &amp; 6 mL/kg ARDS), RSI, status epilepticus, trauma/shock/burns, anaphylaxis, DKA, adrenal crisis, tetanus/ID, local anesthetics, AG, corrected Na, Winter's formula &amp; NNT
             </p>
           </div>
         </div>
@@ -574,6 +552,7 @@
       </div>
 
       <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-6">
+        <!-- Patient Parameters Card -->
         <div class="bg-obsidian border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-display font-bold text-sm sm:text-base text-goldlight">
@@ -625,6 +604,7 @@
           </div>
         </div>
 
+        <!-- Calculator Category Selector -->
         <div class="flex gap-2 overflow-x-auto custom-scroll pb-1" id="calc-category-tabs">
           <button type="button" data-cat="seizure" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-gold text-obsidian font-extrabold text-xs sm:text-sm whitespace-nowrap">
             ⚡ Status Epilepticus
@@ -636,14 +616,16 @@
             🩸 Trauma, Shock &amp; Burns
           </button>
           <button type="button" data-cat="endocrine_anaph_id_la" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-obsidian text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap">
-            💉 Anaphylaxis, DKA, Adrenal, Tetanus/ID &amp; Local Anesthetics
+            💉 Anaphylaxis, DKA, Adrenal, Infection/Tetanus &amp; Local Anesthetics
           </button>
         </div>
 
+        <!-- Dosing Cards Output -->
         <div id="calc-results-container" class="space-y-3.5">
           <!-- Populated dynamically -->
         </div>
 
+        <!-- Clinical Formula Calculator -->
         <div class="bg-obsidian border border-gold/25 rounded-2xl p-4 sm:p-5 space-y-4">
           <h3 class="font-display font-bold text-sm sm:text-base text-goldlight">
             2. Clinical Formulas: Anion Gap, Corrected Sodium, Winter's Formula &amp; NNT
@@ -701,7 +683,7 @@
               Grounded File AI Assistant
             </h2>
             <p class="text-xs text-emerald-300">
-              Grounded on local 190-chapter overviews, saved notes &amp; per-tab PDF metadata • Optional Gemini API key in Settings
+              Grounded on the local 190-chapter knowledge base &amp; saved notes • Optional Gemini API key in Settings
             </p>
           </div>
         </div>
@@ -710,6 +692,7 @@
         </button>
       </div>
 
+      <!-- Quick Prompt Chips -->
       <div class="px-4 sm:px-6 py-2.5 bg-obsidian/80 border-b border-slate-800/80 flex items-center gap-2 overflow-x-auto custom-scroll shrink-0">
         <span class="text-xs text-slate-400 shrink-0">Prompts:</span>
         <button type="button" data-prompt="Status epilepticus first-line and second-line drug regimens" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
@@ -721,8 +704,8 @@
         <button type="button" data-prompt="DKA insulin infusion, corrected sodium, and hyperkalemia" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
           DKA &amp; Hyperkalemia
         </button>
-        <button type="button" data-prompt="Uploaded PDF files and saved study notes" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
-          PDFs &amp; Notes
+        <button type="button" data-prompt="My saved study notes and completed chapters" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          My Notes
         </button>
       </div>
 
@@ -734,7 +717,7 @@
         <input
           id="ai-prompt-input"
           type="text"
-          placeholder="Ask about any chapter (1–190), dosing rules, formulas, uploaded PDF metadata, or saved notes..."
+          placeholder="Ask about any chapter (1–190), dosing rules, formulas, or your saved notes..."
           class="flex-1 bg-obsidian text-slate-100 placeholder-slate-500 border border-slate-700 focus:border-gold rounded-xl px-4 py-2.5 text-sm outline-none"
           required
         />
@@ -749,10 +732,10 @@
   <!-- MODAL 4: SETTINGS, GITHUB AUTOSAVE, GEMINI API & JSON BACKUP          -->
   <!-- ===================================================================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-    <div class="bg-charcoal border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-charcoal border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slatepanel border-b border-slate-800 flex items-center justify-between shrink-0">
         <h2 id="settings-modal-title" class="font-display font-extrabold text-base sm:text-lg text-white">
-          ⚙️ Settings, GitHub Autosave, Gemini API &amp; JSON Backup
+          ⚙️ Settings, GitHub JSON Autosave &amp; Backup
         </h2>
         <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-obsidian text-slate-300 hover:text-white text-sm font-bold">
           ✕
@@ -760,86 +743,84 @@
       </div>
 
       <div class="p-5 overflow-y-auto custom-scroll space-y-5 text-sm">
-        <!-- GitHub Contents API Autosave Configuration -->
-        <div class="bg-obsidian border border-gold/30 rounded-xl p-4 space-y-3.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="font-display font-bold text-sm sm:text-base text-goldlight">
-                🐙 GitHub Contents API Autosave (JSON State)
-              </h3>
-              <p class="text-xs text-slate-400">
-                Autosaves JSON study state, notes, and per-tab PDF metadata via GitHub Contents API (<code class="text-slate-300">GET</code> SHA then <code class="text-slate-300">PUT</code> base64 UTF-8 JSON). Large raw PDF binaries stay in IndexedDB offline.
-              </p>
+        <!-- GitHub Contents API Autosave (JSON State Path: Rosen-BuRakan) -->
+        <div class="bg-obsidian border border-gold/30 rounded-xl p-4 space-y-3">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-goldlight text-sm">🐙 GitHub Contents API Autosave (JSON State)</span>
+              <span id="gh-sync-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slatepanel text-amber-300 border border-amber-500/30">
+                🐙 GitHub Auth/Config Needed
+              </span>
             </div>
-            <span id="modal-github-status-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
-              GitHub Auth/Config Needed
-            </span>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Automatically saves your JSON study state, notes, and per-tab PDF metadata via the GitHub Contents API (GET current SHA, then PUT base64 UTF-8 JSON) to path <code class="text-goldlight">Rosen-BuRakan</code>. Raw PDF binary blobs remain in IndexedDB offline.
+            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label for="gh-owner" class="block text-xs font-bold text-slate-300 mb-1">Repository Owner</label>
-              <input id="gh-owner" type="text" placeholder="e.g. octocat" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <label for="gh-owner-input" class="block font-bold text-slate-300 mb-1">Repository Owner</label>
+              <input id="gh-owner-input" type="text" value="RayanBuRakan" placeholder="RayanBuRakan" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
             </div>
             <div>
-              <label for="gh-repo" class="block text-xs font-bold text-slate-300 mb-1">Repository Name</label>
-              <input id="gh-repo" type="text" placeholder="e.g. rosens-em-study" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <label for="gh-repo-input" class="block font-bold text-slate-300 mb-1">Repository Name</label>
+              <input id="gh-repo-input" type="text" value="Rosen-BuRakan" placeholder="Rosen-BuRakan" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
             </div>
             <div>
-              <label for="gh-branch" class="block text-xs font-bold text-slate-300 mb-1">Branch</label>
-              <input id="gh-branch" type="text" placeholder="main" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <label for="gh-branch-input" class="block font-bold text-slate-300 mb-1">Branch</label>
+              <input id="gh-branch-input" type="text" value="main" placeholder="main" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
             </div>
             <div>
-              <label for="gh-path" class="block text-xs font-bold text-slate-300 mb-1">JSON File Path</label>
-              <input id="gh-path" type="text" placeholder="rosens-em-study-state.json" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <label for="gh-path-input" class="block font-bold text-slate-300 mb-1">JSON State File Path</label>
+              <input id="gh-path-input" type="text" value="Rosen-BuRakan" placeholder="Rosen-BuRakan" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
             </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="gh-debounce" class="block text-xs font-bold text-slate-300 mb-1">Debounce Interval (seconds)</label>
-              <input id="gh-debounce" type="number" min="2" max="120" step="1" value="6" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white tabular-nums outline-none" />
+              <label for="gh-debounce-input" class="block font-bold text-slate-300 mb-1">Debounce Interval (seconds)</label>
+              <input id="gh-debounce-input" type="number" min="1" max="120" value="6" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white tabular-nums outline-none" />
             </div>
-            <div class="flex items-end pb-1">
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-200">
-                <input id="gh-autosave-enabled" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+            <div class="flex items-end pb-1.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-200 font-bold">
+                <input id="gh-autosave-enabled" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded" />
                 <span>Enable GitHub Autosave on Changes</span>
               </label>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="gh-token" class="block text-xs font-bold text-slate-300">
-              GitHub Personal Access Token (Stored Locally in Browser)
-            </label>
+          <div class="space-y-1.5 text-xs">
+            <label for="gh-token-input" class="block font-bold text-slate-300">GitHub Personal Access Token (Stored Locally in Browser Only)</label>
             <div class="flex gap-2">
-              <input id="gh-token" type="password" placeholder="ghp_... or fine-grained token with Contents read/write" class="flex-1 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none" />
-              <button id="btn-clear-gh-token" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+              <input
+                id="gh-token-input"
+                type="password"
+                placeholder="ghp_... or fine-grained token with Contents read/write"
+                class="flex-1 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none"
+              />
+              <button id="btn-clear-gh-token" type="button" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold shrink-0">
                 Clear Token
               </button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button id="btn-save-gh-config" type="button" class="px-3.5 py-2 rounded-xl bg-gold text-obsidian font-extrabold text-xs hover:brightness-105">
+            <button id="btn-save-gh-settings" type="button" class="px-3.5 py-2 rounded-xl bg-gold text-obsidian font-extrabold text-xs hover:brightness-105 transition">
               Save GitHub Settings
             </button>
-            <button id="btn-settings-sync-github" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+            <button id="btn-sync-now-gh" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">
               ☁️ Sync Now to GitHub
             </button>
-            <button id="btn-settings-pull-github" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold">
+            <button id="btn-pull-latest-gh" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs transition">
               ⬇️ Pull Latest from GitHub
             </button>
           </div>
         </div>
 
-        <!-- Optional Gemini API Key -->
+        <!-- Gemini API Key -->
         <div class="bg-obsidian border border-slate-800 rounded-xl p-4 space-y-2.5">
           <label for="gemini-api-key-input" class="block font-bold text-goldlight">
             Optional Gemini API Key
           </label>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Works immediately offline using local chapter knowledge, saved notes, and uploaded PDF metadata. When a Gemini API key is saved and you are online, answers are synthesized using that grounded context.
+            Works immediately offline using the built-in grounded local knowledge base and your saved notes. When a Gemini API key is configured and you are online, the assistant synthesizes answers grounded on matched chapters and notes.
           </p>
           <div class="flex gap-2">
             <input
@@ -854,24 +835,24 @@
           </div>
         </div>
 
-        <!-- PWA & Offline Persistence Status -->
+        <!-- PWA & LocalStorage Status -->
         <div class="bg-obsidian border border-slate-800 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-slate-200">PWA &amp; Service Worker Cache</span>
+            <span class="font-bold text-slate-200">PWA &amp; LocalStorage Persistence</span>
             <span id="sw-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slatepanel text-slate-300 border border-slate-700">
               Checking...
             </span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Debounced offline autosave writes study state, notes, PDF metadata, and GitHub settings to <code class="text-goldlight">localStorage</code> and binary PDFs per tab to <code class="text-goldlight">IndexedDB</code>.
+            Completion state, bookmarks, personal chapter notes, per-tab PDF metadata, and calculator presets are persisted in <code class="text-goldlight">localStorage</code>, while PDF binary blobs are stored per tab in <code class="text-goldlight">IndexedDB</code>.
           </p>
         </div>
 
         <!-- JSON Export / Import / Reset -->
         <div class="bg-obsidian border border-slate-800 rounded-xl p-4 space-y-3">
           <div>
-            <p class="font-bold text-slate-200 text-xs sm:text-sm">Manual JSON Backup, Restore &amp; Reset</p>
-            <p class="text-xs text-slate-400">Export a JSON snapshot of your study state, notes, PDF metadata, and GitHub config, restore from JSON, or reset local data.</p>
+            <p class="font-bold text-slate-200 text-xs sm:text-sm">JSON Backup, Restore &amp; Reset</p>
+            <p class="text-xs text-slate-400">Export your study data to JSON (<code class="text-goldlight">Rosen-BuRakan.json</code>), restore from a JSON backup file, or reset all saved local data.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
@@ -891,7 +872,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (19 TABS, PER-TAB PDFS, OFFLINE & GITHUB AUTOSAVE)  -->
+  <!-- APPLICATION LOGIC (19 TABS, PER-TAB PDFS, GITHUB JSON SYNC, AI, PWA)  -->
   <!-- ===================================================================== -->
   <script>
     /**
@@ -1288,18 +1269,20 @@
     const CHAPTERS = buildChapters1To190();
 
     /**
-     * 3. STATE, DEBOUNCED OFFLINE AUTOSAVE & GITHUB CONTENTS API AUTOSAVE
+     * 3. PERSISTENT STATE (localStorage + GitHub Contents API JSON Autosave)
      */
-    const STORAGE_KEY = "rosens_em_10th_pwa_en_v3";
+    const STORAGE_KEY = "rosens_em_10th_pwa_en_v2";
 
     const defaultState = {
       activeTab: 1,
       searchQuery: "",
-      statusFilter: "all",
+      statusFilter: "all", // 'all' | 'completed' | 'bookmarked' | 'has_notes'
       completed: [],
       bookmarks: [],
       notes: {},
+      // Per-tab isolated PDF metadata: { [tabNumber]: [ { id, tabId, name, size, addedAt } ] }
       tabPdfMeta: {},
+      // Per-tab isolated chapter PDF links: { [chNum]: { tabId, pdfId, page } }
       chapterPdfLinks: {},
       calc: {
         weight: 70,
@@ -1314,16 +1297,16 @@
         abCer: 15,
         abEer: 10
       },
+      geminiApiKey: "",
       github: {
-        owner: "",
-        repo: "",
+        owner: "RayanBuRakan",
+        repo: "Rosen-BuRakan",
         branch: "main",
-        path: "rosens-em-study-state.json",
-        token: "",
-        autosaveEnabled: false,
-        debounceSec: 6
-      },
-      geminiApiKey: ""
+        filePath: "Rosen-BuRakan",
+        debounceSec: 6,
+        autosaveEnabled: true,
+        token: ""
+      }
     };
 
     function cloneDefaultState() {
@@ -1348,393 +1331,283 @@
       return clean;
     }
 
-    function mergeImportedState(rawObj) {
-      const base = cloneDefaultState();
-      const parsed = rawObj && typeof rawObj === "object" ? rawObj : {};
-      const gh = parsed.github && typeof parsed.github === "object" ? parsed.github : {};
-      return {
-        ...base,
-        ...parsed,
-        activeTab: Math.min(19, Math.max(1, Number(parsed.activeTab) || 1)),
-        completed: Array.isArray(parsed.completed) ? parsed.completed.map(Number).filter((n) => n >= 1 && n <= 190) : [],
-        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks.map(Number).filter((n) => n >= 1 && n <= 190) : [],
-        notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
-        tabPdfMeta: normalizeTabPdfMeta(parsed.tabPdfMeta),
-        chapterPdfLinks: parsed.chapterPdfLinks && typeof parsed.chapterPdfLinks === "object" ? parsed.chapterPdfLinks : {},
-        calc: { ...base.calc, ...(parsed.calc || {}) },
-        github: {
-          ...base.github,
-          ...gh,
-          branch: String(gh.branch || "main").trim() || "main",
-          path: String(gh.path || "rosens-em-study-state.json").trim().replace(/^\/+/, "") || "rosens-em-study-state.json",
-          debounceSec: Math.min(120, Math.max(2, Number(gh.debounceSec) || 6)),
-          autosaveEnabled: Boolean(gh.autosaveEnabled)
-        }
-      };
-    }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefaultState();
-        return mergeImportedState(JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaultState();
+        const tabNum = Math.min(19, Math.max(1, Number(parsed.activeTab) || 1));
+        return {
+          ...base,
+          ...parsed,
+          activeTab: tabNum,
+          completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+          tabPdfMeta: normalizeTabPdfMeta(parsed.tabPdfMeta),
+          chapterPdfLinks: parsed.chapterPdfLinks && typeof parsed.chapterPdfLinks === "object" ? parsed.chapterPdfLinks : {},
+          calc: {
+            ...base.calc,
+            ...(parsed.calc || {})
+          },
+          github: {
+            ...base.github,
+            ...(parsed.github || {}),
+            owner: (parsed.github && parsed.github.owner) || "RayanBuRakan",
+            repo: (parsed.github && parsed.github.repo) || "Rosen-BuRakan",
+            branch: (parsed.github && parsed.github.branch) || "main",
+            filePath: (parsed.github && parsed.github.filePath) || "Rosen-BuRakan"
+          }
+        };
       } catch (err) {
         console.warn("Failed to load state from localStorage:", err);
-        setOfflineStatus("error", "Offline Error (Storage Read Failed)");
         return cloneDefaultState();
       }
     }
 
     let state = loadState();
+    let ghAutosaveTimer = null;
 
-    // Live sync status tracking
-    const syncStatus = {
-      offlineState: "saved", // 'saving' | 'saved' | 'error'
-      offlineMessage: "Local storage & IndexedDB ready",
-      githubState: "unconfigured", // 'unconfigured' | 'syncing' | 'synced' | 'queued' | 'error'
-      githubMessage: "Configure GitHub owner, repo & token in Settings to autosave.",
-      pendingGitHubPush: false
-    };
-
-    let offlineDebounceTimer = null;
-    let githubDebounceTimer = null;
-
-    function setOfflineStatus(mode, detail) {
-      syncStatus.offlineState = mode;
-      if (detail) syncStatus.offlineMessage = detail;
-      renderSyncBadges();
-    }
-
-    function setGitHubStatus(mode, detail) {
-      syncStatus.githubState = mode;
-      if (detail) syncStatus.githubMessage = detail;
-      renderSyncBadges();
-    }
-
-    function renderSyncBadges() {
-      const offBadge = document.getElementById("offline-status-badge");
-      const ghBadge = document.getElementById("github-status-badge");
-      const modalGhPill = document.getElementById("modal-github-status-pill");
-      const detailEl = document.getElementById("sync-detail-text");
-
-      if (offBadge) {
-        if (syncStatus.offlineState === "saving") {
-          offBadge.textContent = "⏳ Saving Offline...";
-          offBadge.className = "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-amber-500/15 text-amber-300 border-amber-500/35";
-        } else if (syncStatus.offlineState === "error") {
-          offBadge.textContent = "⚠️ Offline Error";
-          offBadge.className = "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-rose-500/20 text-rose-300 border-rose-500/40";
-        } else {
-          offBadge.textContent = "💾 Offline Autosaved";
-          offBadge.className = "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-emerald-500/15 text-emerald-300 border-emerald-500/35";
-        }
-      }
-
-      const ghMap = {
-        unconfigured: {
-          label: "🐙 GitHub Auth/Config Needed",
-          cls: "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-slate-800 text-slate-300 border-slate-700"
-        },
-        syncing: {
-          label: "🔄 Syncing to GitHub...",
-          cls: "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-sky-500/20 text-sky-300 border-sky-500/40"
-        },
-        synced: {
-          label: "✅ GitHub Autosaved",
-          cls: "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
-        },
-        queued: {
-          label: "⏳ Offline Queued / Pending GitHub Sync",
-          cls: "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-amber-500/20 text-amber-300 border-amber-500/40"
-        },
-        error: {
-          label: "❌ GitHub Sync Error",
-          cls: "px-2.5 py-1 rounded-full font-bold border tabular-nums bg-rose-500/20 text-rose-300 border-rose-500/40"
-        }
-      };
-
-      const ghInfo = ghMap[syncStatus.githubState] || ghMap.unconfigured;
-      if (ghBadge) {
-        ghBadge.textContent = ghInfo.label;
-        ghBadge.className = ghInfo.cls;
-      }
-      if (modalGhPill) {
-        modalGhPill.textContent = ghInfo.label;
-        modalGhPill.className = ghInfo.cls;
-      }
-      if (detailEl) {
-        detailEl.textContent = `${syncStatus.offlineMessage} • ${syncStatus.githubMessage}`;
-      }
-    }
-
-    function writeLocalStorageNow() {
+    function saveState(skipGithubSchedule = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        setOfflineStatus("saved", `Offline autosaved at ${timeStr}`);
-        return true;
       } catch (err) {
-        console.warn("Offline localStorage write failed:", err);
-        setOfflineStatus("error", `Offline Error: ${err && err.message ? err.message : "storage quota/access error"}`);
-        return false;
+        console.warn("Failed to save state to localStorage:", err);
+      }
+
+      if (!skipGithubSchedule && state.github && state.github.autosaveEnabled && (state.github.token || "").trim()) {
+        clearTimeout(ghAutosaveTimer);
+        const delayMs = Math.max(1, Number(state.github.debounceSec) || 6) * 1000;
+        ghAutosaveTimer = setTimeout(() => {
+          syncStateToGitHub(true);
+        }, delayMs);
       }
     }
 
-    function hasGitHubConfig() {
-      const gh = state.github || {};
-      return Boolean(
-        String(gh.owner || "").trim() &&
-        String(gh.repo || "").trim() &&
-        String(gh.path || "").trim() &&
-        String(gh.token || "").trim()
-      );
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
     }
 
-    function scheduleAutosave(options = {}) {
-      const { skipGitHub = false } = options;
-      setOfflineStatus("saving", "Saving changes offline...");
-
-      if (offlineDebounceTimer) clearTimeout(offlineDebounceTimer);
-      offlineDebounceTimer = setTimeout(() => {
-        writeLocalStorageNow();
-      }, 250);
-
-      if (skipGitHub) return;
-
-      const gh = state.github || {};
-      if (!hasGitHubConfig()) {
-        setGitHubStatus("unconfigured", "GitHub owner, repo, path, or token not configured.");
-        return;
-      }
-
-      if (!gh.autosaveEnabled) {
-        return;
-      }
-
-      syncStatus.pendingGitHubPush = true;
-      if (!navigator.onLine) {
-        setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — will push automatically when back online.");
-        return;
-      }
-
-      setGitHubStatus("queued", `Pending GitHub autosave in ${gh.debounceSec || 6}s...`);
-      if (githubDebounceTimer) clearTimeout(githubDebounceTimer);
-      const delayMs = Math.max(2, Number(gh.debounceSec) || 6) * 1000;
-      githubDebounceTimer = setTimeout(() => {
-        syncStateToGitHub({ silentToast: true });
-      }, delayMs);
-    }
-
-    function encodeUtf8ToBase64(text) {
-      const bytes = new TextEncoder().encode(text);
-      let binary = "";
-      const chunkSize = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        const sub = bytes.subarray(i, i + chunkSize);
-        binary += String.fromCharCode.apply(null, sub);
-      }
-      return btoa(binary);
-    }
-
-    function decodeBase64ToUtf8(base64Str) {
-      const clean = String(base64Str || "").replace(/\s+/g, "");
-      const binary = atob(clean);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
       }
       return new TextDecoder().decode(bytes);
     }
 
-    function buildPortableStudySnapshot() {
-      return {
-        exportedAt: new Date().toISOString(),
-        app: "Rosen's Emergency Medicine (10th Edition) Study PWA",
-        activeTab: state.activeTab,
-        completed: state.completed,
-        bookmarks: state.bookmarks,
-        notes: state.notes,
-        tabPdfMeta: state.tabPdfMeta,
-        chapterPdfLinks: state.chapterPdfLinks,
-        calc: state.calc
+    function encodeGitHubFilePath(filePath) {
+      return String(filePath || "Rosen-BuRakan")
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => encodeURIComponent(s))
+        .join("/");
+    }
+
+    function setGhStatusBadge(text, level = "warn") {
+      const badge = document.getElementById("gh-sync-status-badge");
+      const headerPill = document.getElementById("header-gh-pill");
+      const styles = {
+        ok: "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35",
+        warn: "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slatepanel text-amber-300 border border-amber-500/30",
+        err: "px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"
       };
-    }
-
-    function getContentsApiUrl() {
-      const gh = state.github;
-      const owner = encodeURIComponent(String(gh.owner || "").trim());
-      const repo = encodeURIComponent(String(gh.repo || "").trim());
-      const cleanPath = String(gh.path || "rosens-em-study-state.json").trim().replace(/^\/+/, "");
-      const encodedPath = cleanPath.split("/").map(encodeURIComponent).join("/");
-      const branch = encodeURIComponent(String(gh.branch || "main").trim() || "main");
-      return `https://api.github.com/repos/${owner}/${repo}/contents/${encodedPath}?ref=${branch}`;
-    }
-
-    function getPutContentsApiUrl() {
-      const gh = state.github;
-      const owner = encodeURIComponent(String(gh.owner || "").trim());
-      const repo = encodeURIComponent(String(gh.repo || "").trim());
-      const cleanPath = String(gh.path || "rosens-em-study-state.json").trim().replace(/^\/+/, "");
-      const encodedPath = cleanPath.split("/").map(encodeURIComponent).join("/");
-      return `https://api.github.com/repos/${owner}/${repo}/contents/${encodedPath}`;
-    }
-
-    async function syncStateToGitHub({ silentToast = false } = {}) {
-      if (githubDebounceTimer) {
-        clearTimeout(githubDebounceTimer);
-        githubDebounceTimer = null;
+      const pillStyles = {
+        ok: "px-2.5 py-1 rounded-lg bg-slatepanel text-emerald-300 border border-emerald-500/30 font-semibold cursor-pointer",
+        warn: "px-2.5 py-1 rounded-lg bg-slatepanel text-amber-300 border border-amber-500/25 font-semibold cursor-pointer",
+        err: "px-2.5 py-1 rounded-lg bg-slatepanel text-rose-300 border border-rose-500/30 font-semibold cursor-pointer"
+      };
+      if (badge) {
+        badge.textContent = text;
+        badge.className = styles[level] || styles.warn;
       }
-
-      if (!hasGitHubConfig()) {
-        setGitHubStatus("unconfigured", "GitHub Auth/Config Needed: enter owner, repo, path, and token in Settings.");
-        if (!silentToast) showToast("Please configure GitHub owner, repo, path, and token in Settings first.", "warning");
-        return false;
+      if (headerPill) {
+        headerPill.textContent = text;
+        headerPill.className = pillStyles[level] || pillStyles.warn;
       }
+    }
 
-      syncStatus.pendingGitHubPush = true;
+    function refreshGhSettingsUi() {
+      const gh = state.github || defaultState.github;
+      const ownerEl = document.getElementById("gh-owner-input");
+      const repoEl = document.getElementById("gh-repo-input");
+      const branchEl = document.getElementById("gh-branch-input");
+      const pathEl = document.getElementById("gh-path-input");
+      const debEl = document.getElementById("gh-debounce-input");
+      const autoEl = document.getElementById("gh-autosave-enabled");
+      const tokEl = document.getElementById("gh-token-input");
+
+      const filePath = gh.filePath || "Rosen-BuRakan";
+      if (ownerEl) ownerEl.value = gh.owner || "RayanBuRakan";
+      if (repoEl) repoEl.value = gh.repo || "Rosen-BuRakan";
+      if (branchEl) branchEl.value = gh.branch || "main";
+      if (pathEl) pathEl.value = filePath;
+      if (debEl) debEl.value = String(gh.debounceSec || 6);
+      if (autoEl) autoEl.checked = gh.autosaveEnabled !== false;
+      if (tokEl) tokEl.value = gh.token || "";
+
+      if ((gh.token || "").trim()) {
+        setGhStatusBadge(`🐙 JSON: ${filePath} (Ready)`, "ok");
+      } else {
+        setGhStatusBadge(`🐙 JSON: ${filePath} (Auth Needed)`, "warn");
+      }
+    }
+
+    async function syncStateToGitHub(isSilent = false) {
+      const gh = state.github || {};
+      const token = (gh.token || "").trim();
+      const owner = (gh.owner || "RayanBuRakan").trim();
+      const repo = (gh.repo || "Rosen-BuRakan").trim();
+      const branch = (gh.branch || "main").trim();
+      const filePath = (gh.filePath || "Rosen-BuRakan").trim();
+
+      if (!token || !owner || !repo || !filePath) {
+        setGhStatusBadge(`🐙 JSON: ${filePath || "Rosen-BuRakan"} (Auth Needed)`, "warn");
+        if (!isSilent) showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
+        return;
+      }
 
       if (!navigator.onLine) {
-        setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — will retry automatically when online.");
-        if (!silentToast) showToast("You are offline. Changes are queued for GitHub sync.", "warning");
-        return false;
+        setGhStatusBadge(`🐙 JSON: ${filePath} (Offline)`, "warn");
+        if (!isSilent) showToast("Offline: state saved locally and will sync when online.", "warning");
+        return;
       }
 
-      setGitHubStatus("syncing", `Syncing ${state.github.path} to ${state.github.owner}/${state.github.repo}...`);
-
+      setGhStatusBadge(`🐙 Syncing ${filePath}...`, "warn");
+      const encodedPath = encodeGitHubFilePath(filePath);
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
       const headers = {
+        Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${state.github.token.trim()}`,
-        "X-GitHub-Api-Version": "2022-11-28"
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json"
       };
 
       try {
-        let currentSha = null;
-        const getResp = await fetch(getContentsApiUrl(), { method: "GET", headers });
-
-        if (getResp.status === 200) {
-          const getJson = await getResp.json();
-          if (getJson && typeof getJson.sha === "string") {
-            currentSha = getJson.sha;
-          }
-        } else if (getResp.status === 404) {
-          currentSha = null;
-        } else {
-          const errBody = await getResp.json().catch(() => ({}));
-          throw new Error(errBody.message || `GitHub GET failed (${getResp.status})`);
+        let sha = "";
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha || "";
+        } else if (getRes.status !== 404) {
+          const errBody = await getRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${getRes.status}`);
         }
 
-        const snapshot = buildPortableStudySnapshot();
-        const jsonText = JSON.stringify(snapshot, null, 2);
-        const base64Content = encodeUtf8ToBase64(jsonText);
-
-        const putPayload = {
-          message: `Autosave Rosen's EM study state (${new Date().toISOString()})`,
-          content: base64Content,
-          branch: String(state.github.branch || "main").trim() || "main"
-        };
-        if (currentSha) {
-          putPayload.sha = currentSha;
-        }
-
-        const putResp = await fetch(getPutContentsApiUrl(), {
-          method: "PUT",
-          headers: {
-            ...headers,
-            "Content-Type": "application/json"
+        // Export clean JSON state without leaking the PAT into the repository file
+        const exportPayload = {
+          ...state,
+          github: {
+            owner,
+            repo,
+            branch,
+            filePath,
+            debounceSec: gh.debounceSec || 6,
+            autosaveEnabled: gh.autosaveEnabled !== false
           },
-          body: JSON.stringify(putPayload)
+          syncedAt: new Date().toISOString()
+        };
+
+        const putBody = {
+          message: `Autosave Rosen's EM 10e JSON state (${new Date().toISOString()})`,
+          content: utf8ToBase64(JSON.stringify(exportPayload, null, 2)),
+          branch
+        };
+        if (sha) putBody.sha = sha;
+
+        const putRes = await fetch(apiBase, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(putBody)
         });
 
-        if (!putResp.ok) {
-          const putErr = await putResp.json().catch(() => ({}));
-          throw new Error(putErr.message || `GitHub PUT failed (${putResp.status})`);
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${putRes.status}`);
         }
 
-        syncStatus.pendingGitHubPush = false;
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        setGitHubStatus("synced", `GitHub autosaved ${state.github.path} at ${timeStr}`);
-        if (!silentToast) showToast("Synced study state to GitHub ☁️", "success");
-        return true;
+        const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setGhStatusBadge(`🐙 Synced: ${filePath} (${timeLabel})`, "ok");
+        if (!isSilent) showToast(`Synced JSON state to ${owner}/${repo}/${filePath} ✅`, "success");
       } catch (err) {
-        console.warn("GitHub sync error:", err);
-        const msg = err && err.message ? err.message : "Network or API error";
-        if (!navigator.onLine) {
-          setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — connection lost.");
-        } else {
-          setGitHubStatus("error", `GitHub Sync Error: ${msg}`);
-        }
-        if (!silentToast) showToast(`GitHub sync error: ${msg}`, "warning");
-        return false;
+        setGhStatusBadge(`❌ GitHub Sync Error`, "err");
+        showToast(`GitHub sync error: ${err.message}`, "warning");
       }
     }
 
     async function pullLatestFromGitHub() {
-      if (!hasGitHubConfig()) {
-        setGitHubStatus("unconfigured", "GitHub Auth/Config Needed: enter owner, repo, path, and token in Settings.");
-        showToast("Please configure GitHub owner, repo, path, and token in Settings first.", "warning");
-        return false;
+      const gh = state.github || {};
+      const token = (gh.token || "").trim();
+      const owner = (gh.owner || "RayanBuRakan").trim();
+      const repo = (gh.repo || "Rosen-BuRakan").trim();
+      const branch = (gh.branch || "main").trim();
+      const filePath = (gh.filePath || "Rosen-BuRakan").trim();
+
+      if (!token || !owner || !repo || !filePath) {
+        setGhStatusBadge(`🐙 JSON: ${filePath || "Rosen-BuRakan"} (Auth Needed)`, "warn");
+        showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
+        return;
       }
 
-      if (!navigator.onLine) {
-        setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — cannot pull while offline.");
-        showToast("You are offline. Cannot pull from GitHub right now.", "warning");
-        return false;
-      }
-
-      setGitHubStatus("syncing", `Pulling latest ${state.github.path} from GitHub...`);
+      setGhStatusBadge(`🐙 Pulling ${filePath}...`, "warn");
+      const encodedPath = encodeGitHubFilePath(filePath);
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
 
       try {
-        const resp = await fetch(getContentsApiUrl(), {
-          method: "GET",
+        const res = await fetch(apiUrl, {
           headers: {
+            Authorization: `Bearer ${token}`,
             Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${state.github.token.trim()}`,
             "X-GitHub-Api-Version": "2022-11-28"
           }
         });
-
-        if (!resp.ok) {
-          const errBody = await resp.json().catch(() => ({}));
-          throw new Error(errBody.message || `GitHub pull failed (${resp.status})`);
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${res.status}`);
         }
+        const data = await res.json();
+        const remote = JSON.parse(base64ToUtf8(data.content || ""));
+        const base = cloneDefaultState();
+        const preservedToken = token;
 
-        const data = await resp.json();
-        if (!data || typeof data.content !== "string") {
-          throw new Error("GitHub response did not include file content.");
-        }
-
-        const decodedJson = decodeBase64ToUtf8(data.content);
-        const remoteObj = JSON.parse(decodedJson);
-
-        const preservedAuth = {
-          token: state.github.token,
-          autosaveEnabled: state.github.autosaveEnabled,
-          debounceSec: state.github.debounceSec
+        state = {
+          ...base,
+          ...remote,
+          activeTab: Math.min(19, Math.max(1, Number(remote.activeTab) || 1)),
+          completed: Array.isArray(remote.completed) ? remote.completed : [],
+          bookmarks: Array.isArray(remote.bookmarks) ? remote.bookmarks : [],
+          notes: remote.notes && typeof remote.notes === "object" ? remote.notes : {},
+          tabPdfMeta: normalizeTabPdfMeta(remote.tabPdfMeta),
+          chapterPdfLinks: remote.chapterPdfLinks && typeof remote.chapterPdfLinks === "object" ? remote.chapterPdfLinks : {},
+          calc: { ...base.calc, ...(remote.calc || {}) },
+          github: {
+            owner,
+            repo,
+            branch,
+            filePath,
+            debounceSec: Number(remote.github?.debounceSec) || gh.debounceSec || 6,
+            autosaveEnabled: remote.github?.autosaveEnabled !== false,
+            token: preservedToken
+          }
         };
 
-        state = mergeImportedState({
-          ...state,
-          ...remoteObj,
-          github: {
-            ...(remoteObj.github || {}),
-            ...state.github,
-            ...preservedAuth
-          }
-        });
-
-        writeLocalStorageNow();
-        syncStatus.pendingGitHubPush = false;
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        setGitHubStatus("synced", `Pulled & merged latest from GitHub at ${timeStr}`);
+        saveState(true);
+        refreshGhSettingsUi();
         renderWorkspace(false);
-        showToast("Pulled latest state from GitHub ⬇️", "success");
-        return true;
+        const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setGhStatusBadge(`🐙 Pulled: ${filePath} (${timeLabel})`, "ok");
+        showToast(`Pulled latest JSON state from ${owner}/${repo}/${filePath} ⬇️`, "success");
       } catch (err) {
-        console.warn("GitHub pull error:", err);
-        const msg = err && err.message ? err.message : "Pull failed";
-        setGitHubStatus("error", `GitHub Sync Error: ${msg}`);
-        showToast(`GitHub pull error: ${msg}`, "warning");
-        return false;
+        setGhStatusBadge(`❌ GitHub Pull Error`, "err");
+        showToast(`GitHub pull error: ${err.message}`, "warning");
       }
     }
 
@@ -1770,8 +1643,10 @@
     /**
      * 4. PER-TAB ISOLATED INDEXEDDB PDF STORAGE & VIEWER WINDOW
      */
-    const PDF_DB_NAME = "rosens_em_10th_tab_pdf_db_v3";
+    const PDF_DB_NAME = "rosens_em_10th_tab_pdf_db_v2";
     const PDF_STORE_NAME = "tab_pdfs";
+
+    // Per-tab active viewer state: { [tabNum]: { pdfId, page, objectUrl, fallbackUrl, visible } }
     const tabViewerSessions = {};
 
     function getTabViewerSession(tabNum) {
@@ -1816,7 +1691,7 @@
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB."));
-          req.onblocked = () => reject(new Error("IndexedDB open request was blocked."));
+          req.onblocked = () => reject(new Error("IndexedDB open request was blocked by another tab."));
         } catch (err) {
           reject(err);
         }
@@ -1838,7 +1713,7 @@
           });
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error || new Error("Failed to write PDF to IndexedDB."));
-          tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted."));
+          tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted (storage quota may be full)."));
         } catch (err) {
           reject(err);
         }
@@ -1917,7 +1792,6 @@
         state.tabPdfMeta[targetTab] = [];
       }
 
-      setOfflineStatus("saving", `Saving PDF to Tab ${targetTab} IndexedDB...`);
       let uploadedCount = 0;
       let lastPdfId = null;
 
@@ -1936,17 +1810,19 @@
           lastPdfId = pdfId;
         } catch (err) {
           console.warn(`Tab ${targetTab} PDF upload error for "${file.name}":`, err);
-          setOfflineStatus("error", `Offline Error saving PDF in Tab ${targetTab}`);
           const msg = err && err.name === "QuotaExceededError"
             ? `Storage quota exceeded while saving "${file.name}" to Tab ${targetTab}.`
-            : `Upload error for "${file.name}" in Tab ${targetTab}: ${err && err.message ? err.message : "storage error"}`;
+            : `Could not save "${file.name}" to Tab ${targetTab}: ${err && err.message ? err.message : "storage error"}`;
           showToast(msg, "warning");
         }
       }
 
       if (uploadedCount > 0) {
-        scheduleAutosave();
-        renderWorkspace(false);
+        saveState();
+        renderCountsAndProgress();
+        renderTabsBar();
+        renderActiveTabBanner();
+        renderTabPdfSection();
         showToast(`Uploaded ${uploadedCount} PDF${uploadedCount > 1 ? "s" : ""} strictly to Tab ${targetTab} 📄`, "success");
         if (lastPdfId && state.activeTab === targetTab) {
           await openTabPdfInViewer(targetTab, lastPdfId, 1);
@@ -1967,7 +1843,7 @@
       try {
         const record = await getTabPdfFromDb(pdfId);
         if (!record || !record.blob) {
-          showToast(`Binary PDF not found in IndexedDB for "${meta.name}" (Tab ${targetTab}). Please re-upload.`, "warning");
+          showToast(`Stored PDF data missing for "${meta.name}" in Tab ${targetTab}. Please re-upload.`, "warning");
           return;
         }
 
@@ -1976,7 +1852,7 @@
 
         const { primaryUrl, fallbackUrl } = createBlobUrlWithFallback(record.blob);
         if (!primaryUrl && !fallbackUrl) {
-          showToast(`Viewer error: unable to create blob URL for "${meta.name}".`, "warning");
+          showToast(`Unable to create viewer URL for "${meta.name}".`, "warning");
           return;
         }
 
@@ -1992,7 +1868,7 @@
         }
       } catch (err) {
         console.warn(`Failed to open PDF in Tab ${targetTab} viewer:`, err);
-        showToast(`Viewer error opening "${meta.name}" in Tab ${targetTab}.`, "warning");
+        showToast(`Error opening "${meta.name}" in Tab ${targetTab} viewer.`, "warning");
       }
     }
 
@@ -2009,6 +1885,7 @@
 
       state.tabPdfMeta[targetTab] = list.filter((p) => p.id !== pdfId);
 
+      // Remove chapter links that pointed to this deleted PDF in this tab
       Object.keys(state.chapterPdfLinks).forEach((chKey) => {
         const link = state.chapterPdfLinks[chKey];
         if (link && link.pdfId === pdfId && Number(link.tabId) === targetTab) {
@@ -2023,8 +1900,12 @@
         revokeSessionUrls(session);
       }
 
-      scheduleAutosave();
-      renderWorkspace(false);
+      saveState();
+      renderCountsAndProgress();
+      renderTabsBar();
+      renderActiveTabBanner();
+      renderTabPdfSection();
+      renderChaptersGrid(false);
       showToast(`Removed "${meta ? meta.name : "PDF"}" from Tab ${targetTab}`, "info");
     }
 
@@ -2047,7 +1928,7 @@
         if (tabPdfs.length === 0) {
           listEl.innerHTML = `
             <div class="col-span-full bg-obsidian border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
-              No PDFs uploaded to <strong class="text-goldlight">Tab ${tabNum}</strong> yet. PDFs in other tabs stay isolated per tab.
+              No PDFs uploaded to <strong class="text-goldlight">Tab ${tabNum}</strong> yet. Files uploaded in other tabs remain separate.
             </div>
           `;
         } else {
@@ -2085,6 +1966,7 @@
         }
       }
 
+      // Update Tab-Scoped Viewer Window
       const viewerWindow = document.getElementById("tab-pdf-viewer-window");
       const viewerTitle = document.getElementById("tab-pdf-viewer-title");
       const viewerSubtitle = document.getElementById("tab-pdf-viewer-subtitle");
@@ -2192,7 +2074,6 @@
         }
         if (q) {
           const noteText = String(state.notes[ch.num] || "").toLowerCase();
-          const tabPdfNames = (state.tabPdfMeta[ch.tabNum] || []).map((p) => p.name.toLowerCase()).join(" ");
           const haystack = [
             `chapter ${ch.num}`,
             `ch ${ch.num}`,
@@ -2203,8 +2084,7 @@
             ...ch.keyPoints,
             ...ch.redFlags,
             ...ch.checklist,
-            noteText,
-            tabPdfNames
+            noteText
           ].join(" ").toLowerCase();
           if (!haystack.includes(q)) return false;
         }
@@ -2403,14 +2283,13 @@
         btn.addEventListener("click", () => {
           const nextTab = Math.min(19, Math.max(1, Number(btn.dataset.tab) || 1));
           state.activeTab = nextTab;
-          scheduleAutosave({ skipGitHub: true });
+          saveState();
           renderWorkspace(false);
         });
       });
     }
 
     function renderWorkspace(forceOpen = false) {
-      renderSyncBadges();
       renderCountsAndProgress();
       renderTabsBar();
       renderActiveTabBanner();
@@ -2427,7 +2306,7 @@
         state.completed.push(chNum);
         showToast(`Chapter ${chNum} marked completed ✅`, "success");
       }
-      scheduleAutosave();
+      saveState();
       renderWorkspace(false);
       if (activeStudyChapterNum === chNum) syncStudyModalHeader();
     }
@@ -2441,13 +2320,13 @@
         state.bookmarks.push(chNum);
         showToast(`Bookmarked Chapter ${chNum} ⭐`, "success");
       }
-      scheduleAutosave();
+      saveState();
       renderWorkspace(false);
       if (activeStudyChapterNum === chNum) syncStudyModalHeader();
     }
 
     /**
-     * 6. CHAPTER STUDY MODAL (COMPLETION, BOOKMARK, OVERVIEW, NOTES & PER-TAB PDF JUMP)
+     * 6. CHAPTER STUDY MODAL (COMPLETION, BOOKMARK, OVERVIEW, NOTES & PER-TAB PDF LINK)
      */
     let activeStudyChapterNum = 1;
 
@@ -2531,13 +2410,14 @@
           </div>
         </div>
 
+        <!-- Personal Study Notes Box -->
         <div class="bg-obsidian border border-gold/25 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <label for="modal-chapter-note-input" class="font-display font-bold text-sm text-goldlight">
-              📝 Personal Study Notes (Autosaved Offline &amp; to GitHub)
+              📝 Personal Study Notes (Saved in localStorage &amp; GitHub JSON)
             </label>
             <span id="modal-note-status" class="text-xs ${savedNote.trim() ? "text-emerald-400" : "text-slate-500"}">
-              ${savedNote.trim() ? "Autosaved ✓" : "No notes yet"}
+              ${savedNote.trim() ? "Saved ✓" : "No notes yet"}
             </span>
           </div>
           <textarea
@@ -2548,16 +2428,17 @@
           >${escapeHtml(savedNote)}</textarea>
         </div>
 
+        <!-- Per-Tab Isolated PDF Viewer Shortcut for This Chapter -->
         <div class="bg-obsidian border border-gold/25 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="font-display font-bold text-sm text-goldlight">
-              📄 Jump Directly to Tab ${ch.tabNum} PDF Viewer
+              📄 Tab ${ch.tabNum} PDF Viewer for Chapter ${ch.num}
             </h3>
             <span class="text-xs text-slate-400">Scoped exclusively to Tab ${ch.tabNum}</span>
           </div>
           ${
             chapterTabPdfs.length === 0
-              ? `<p class="text-xs text-slate-400">No PDFs uploaded to <strong class="text-goldlight">Tab ${ch.tabNum}</strong> yet. Upload a PDF in Tab ${ch.tabNum}'s PDF upload section to jump directly to a page.</p>`
+              ? `<p class="text-xs text-slate-400">No PDFs uploaded to <strong class="text-goldlight">Tab ${ch.tabNum}</strong> yet. Close this modal and upload a PDF in Tab ${ch.tabNum}'s PDF upload section.</p>`
               : `<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                   <select id="modal-chapter-pdf-select" class="flex-1 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
                     ${chapterTabPdfs.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === linkedPdf.pdfId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
@@ -2567,7 +2448,7 @@
                     <input id="modal-chapter-pdf-page" type="number" min="1" value="${escapeHtml(linkedPdf.page || 1)}" class="w-20 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-2.5 py-2 text-xs sm:text-sm text-white tabular-nums outline-none" />
                   </div>
                   <button type="button" id="modal-open-linked-pdf" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold to-goldlight text-obsidian font-extrabold text-xs sm:text-sm hover:brightness-105 transition shrink-0">
-                    Jump to Tab ${ch.tabNum} PDF
+                    Open in Tab ${ch.tabNum} Viewer
                   </button>
                 </div>`
           }
@@ -2579,12 +2460,12 @@
         const val = noteInput.value;
         if (val.trim()) state.notes[ch.num] = val;
         else delete state.notes[ch.num];
-        scheduleAutosave();
+        saveState();
         renderCountsAndProgress();
         renderChaptersGrid(false);
         const st = document.getElementById("modal-note-status");
         if (st) {
-          st.textContent = val.trim() ? "Autosaving ✓" : "Cleared";
+          st.textContent = val.trim() ? "Saved ✓" : "No notes yet";
           st.className = val.trim() ? "text-xs text-emerald-400" : "text-xs text-slate-500";
         }
       });
@@ -2595,11 +2476,10 @@
         if (!selId) return;
         state.chapterPdfLinks[ch.num] = { tabId: ch.tabNum, pdfId: selId, page: pageVal };
         state.activeTab = ch.tabNum;
-        scheduleAutosave();
+        saveState();
         document.getElementById("chapter-study-modal")?.classList.add("hidden");
         renderWorkspace(false);
         await openTabPdfInViewer(ch.tabNum, selId, pageVal);
-        document.getElementById("tab-pdf-viewer-window")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
       document.getElementById("chapter-study-modal")?.classList.remove("hidden");
@@ -2806,7 +2686,7 @@
       state.calc.abGlu = glu;
       state.calc.abCer = cer;
       state.calc.abEer = eer;
-      scheduleAutosave({ skipGitHub: true });
+      saveState();
 
       const ag = na - (cl + hco3);
       const corrNa = na + 0.016 * (glu - 100);
@@ -2836,7 +2716,7 @@
     }
 
     /**
-     * 8. GROUNDED FILE AI ASSISTANT (CHAPTERS + SAVED NOTES + PER-TAB PDF METADATA + GEMINI)
+     * 8. GROUNDED FILE AI ASSISTANT (LOCAL 190-CHAPTER KB + NOTES + OPTIONAL GEMINI)
      */
     function buildGroundedContext(query) {
       const q = query.trim().toLowerCase();
@@ -2844,19 +2724,6 @@
       const snippets = [];
       const citations = [];
 
-      // Check per-tab PDF metadata
-      for (let t = 1; t <= 19; t++) {
-        const pdfs = state.tabPdfMeta[t] || [];
-        for (const p of pdfs) {
-          const matched = q.includes("pdf") || q.includes(`tab ${t}`) || tokens.some((tok) => p.name.toLowerCase().includes(tok));
-          if (matched) {
-            snippets.push(`Tab ${t} PDF Metadata: "${p.name}" (${formatFileSize(p.size)})`);
-            citations.push(`PDF • Tab ${t}`);
-          }
-        }
-      }
-
-      // Check saved notes
       const noteMatches = Object.entries(state.notes)
         .filter(([, txt]) => String(txt || "").trim().length > 0)
         .filter(([chStr, txt]) => {
@@ -2869,7 +2736,6 @@
         citations.push(`Note • Chapter ${chStr}`);
       }
 
-      // Score chapters
       const scored = CHAPTERS.map((ch) => {
         const note = (state.notes[ch.num] || "").toLowerCase();
         const text = [
@@ -2901,7 +2767,7 @@
       }
 
       return {
-        contextText: snippets.slice(0, 8).join("\n\n"),
+        contextText: snippets.join("\n\n"),
         citations: [...new Set(citations)]
       };
     }
@@ -2917,13 +2783,13 @@
 
       const botEl = document.createElement("div");
       botEl.className = "bg-obsidian border border-slate-800 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-300 mr-auto max-w-[94%]";
-      botEl.textContent = "Searching local 190-chapter knowledge base, saved notes, and PDF metadata...";
+      botEl.textContent = "Searching local 190-chapter knowledge base and saved notes...";
       feed.appendChild(botEl);
       feed.scrollTop = feed.scrollHeight;
 
       const grounded = buildGroundedContext(query);
       let answerText = grounded.contextText ||
-        "No matching chapters, saved notes, or uploaded PDF metadata were found for that query. Try a chapter number (1–190), clinical topic (e.g., RSI, status epilepticus, DKA, burns, acid-base), PDF name, or 'my notes'.";
+        "No matching chapters or saved notes were found for that query. Try a chapter number (1–190), clinical topic (e.g., RSI, status epilepticus, DKA, burns, acid-base), or 'my notes'.";
       let modeLabel = "Local Grounded Knowledge Base";
 
       const apiKey = (state.geminiApiKey || "").trim();
@@ -2931,8 +2797,8 @@
         try {
           const prompt = [
             "You are a study assistant for Rosen's Emergency Medicine (10th Edition).",
-            "Answer concisely and accurately using ONLY the provided grounded context (local chapter overviews, saved notes, and PDF metadata). Do not invent external facts or unverified doses.",
-            `Grounded context:\n${grounded.contextText || "No direct matches in local context."}`,
+            "Answer concisely and accurately using ONLY the provided grounded context (local chapter knowledge base and saved study notes). Do not invent external facts or unverified doses.",
+            `Grounded context:\n${grounded.contextText || "No direct matches in local knowledge base."}`,
             `Question:\n${query}`
           ].join("\n\n");
 
@@ -2985,33 +2851,8 @@
     }
 
     /**
-     * 9. SETTINGS SYNC, SERVICE WORKER & EVENT BINDINGS
+     * 9. PWA SERVICE WORKER & EVENT BINDINGS
      */
-    function populateSettingsInputs() {
-      const gh = state.github || defaultState.github;
-      document.getElementById("gh-owner").value = gh.owner || "";
-      document.getElementById("gh-repo").value = gh.repo || "";
-      document.getElementById("gh-branch").value = gh.branch || "main";
-      document.getElementById("gh-path").value = gh.path || "rosens-em-study-state.json";
-      document.getElementById("gh-debounce").value = String(gh.debounceSec || 6);
-      document.getElementById("gh-autosave-enabled").checked = Boolean(gh.autosaveEnabled);
-      document.getElementById("gh-token").value = gh.token || "";
-      document.getElementById("gemini-api-key-input").value = state.geminiApiKey || "";
-      renderSyncBadges();
-    }
-
-    function readGitHubInputsIntoState() {
-      const gh = state.github || cloneDefaultState().github;
-      gh.owner = String(document.getElementById("gh-owner")?.value || "").trim();
-      gh.repo = String(document.getElementById("gh-repo")?.value || "").trim();
-      gh.branch = String(document.getElementById("gh-branch")?.value || "main").trim() || "main";
-      gh.path = String(document.getElementById("gh-path")?.value || "rosens-em-study-state.json").trim().replace(/^\/+/, "") || "rosens-em-study-state.json";
-      gh.debounceSec = Math.min(120, Math.max(2, Number(document.getElementById("gh-debounce")?.value) || 6));
-      gh.autosaveEnabled = Boolean(document.getElementById("gh-autosave-enabled")?.checked);
-      gh.token = String(document.getElementById("gh-token")?.value || "").trim();
-      state.github = gh;
-    }
-
     function initServiceWorkerSafely() {
       const badge = document.getElementById("sw-status-badge");
       if (!("serviceWorker" in navigator)) {
@@ -3029,7 +2870,7 @@
       }
 
       const swSource = `
-        const CACHE_NAME = 'rosens-em-10th-en-v3';
+        const CACHE_NAME = 'rosens-em-10th-en-v2';
         self.addEventListener('install', (e) => {
           self.skipWaiting();
           e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
@@ -3052,10 +2893,9 @@
         });
       `;
 
-      let swUrl = null;
       try {
         const blob = new Blob([swSource], { type: "application/javascript" });
-        swUrl = URL.createObjectURL(blob);
+        const swUrl = URL.createObjectURL(blob);
         navigator.serviceWorker
           .register(swUrl)
           .then(() => {
@@ -3068,11 +2908,7 @@
             console.warn("Service Worker registration fallback:", err);
             if (badge) badge.textContent = "localStorage & IndexedDB active";
           })
-          .finally(() => {
-            if (swUrl) {
-              try { URL.revokeObjectURL(swUrl); } catch (_) {}
-            }
-          });
+          .finally(() => URL.revokeObjectURL(swUrl));
       } catch (err) {
         console.warn("Service Worker error:", err);
       }
@@ -3085,45 +2921,15 @@
         welcome.className = "bg-obsidian border border-gold/25 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 space-y-1";
         welcome.innerHTML = `
           <p class="font-display font-extrabold text-goldlight">Grounded File AI Assistant Ready</p>
-          <p class="text-slate-300 leading-relaxed">Ask about any chapter from 1 to 190, clinical dosing rules, formulas, uploaded PDF metadata, or your saved study notes.</p>
+          <p class="text-slate-300 leading-relaxed">Ask about any chapter from 1 to 190, clinical dosing rules, formulas, or your saved study notes.</p>
         `;
         aiFeed.appendChild(welcome);
       }
 
-      if (!hasGitHubConfig()) {
-        setGitHubStatus("unconfigured", "Configure GitHub owner, repo, path & token in Settings to autosave.");
-      } else if (!navigator.onLine) {
-        setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — will sync when online.");
-      } else {
-        setGitHubStatus("synced", `Ready (${state.github.owner}/${state.github.repo} • ${state.github.path})`);
-      }
-
+      refreshGhSettingsUi();
       renderWorkspace(false);
 
-      // Automatic retry when browser comes back online
-      window.addEventListener("online", () => {
-        setOfflineStatus("saved", "Back online • local storage & IndexedDB ready");
-        if (hasGitHubConfig() && (syncStatus.pendingGitHubPush || state.github.autosaveEnabled)) {
-          showToast("Back online — syncing queued changes to GitHub...", "info");
-          syncStateToGitHub({ silentToast: true });
-        }
-      });
-
-      window.addEventListener("offline", () => {
-        if (hasGitHubConfig()) {
-          setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — changes saved locally.");
-        }
-      });
-
-      // Header GitHub Sync / Pull buttons
-      document.getElementById("btn-header-sync-github")?.addEventListener("click", () => {
-        syncStateToGitHub({ silentToast: false });
-      });
-      document.getElementById("btn-header-pull-github")?.addEventListener("click", () => {
-        pullLatestFromGitHub();
-      });
-
-      // Expand / Collapse all cards
+      // Expand / Collapse all cards in current view
       document.getElementById("btn-expand-all")?.addEventListener("click", () => {
         renderChaptersGrid(true);
         showToast("Expanded chapter cards", "info");
@@ -3139,13 +2945,13 @@
       // Tab navigation
       document.getElementById("btn-prev-tab")?.addEventListener("click", () => {
         state.activeTab = state.activeTab > 1 ? state.activeTab - 1 : 19;
-        scheduleAutosave({ skipGitHub: true });
+        saveState();
         renderWorkspace(false);
       });
 
       document.getElementById("btn-next-tab")?.addEventListener("click", () => {
         state.activeTab = state.activeTab < 19 ? state.activeTab + 1 : 1;
-        scheduleAutosave({ skipGitHub: true });
+        saveState();
         renderWorkspace(false);
       });
 
@@ -3154,7 +2960,7 @@
         for (let ch = tabMeta.start; ch <= tabMeta.end; ch++) {
           if (!state.completed.includes(ch)) state.completed.push(ch);
         }
-        scheduleAutosave();
+        saveState();
         renderWorkspace(false);
         showToast(`Completed Tab ${tabMeta.tab} (Chapters ${tabMeta.start}–${tabMeta.end}) ✅`, "success");
       });
@@ -3227,7 +3033,7 @@
       searchInput?.addEventListener("input", () => {
         state.searchQuery = searchInput.value;
         clearSearchBtn?.classList.toggle("hidden", !state.searchQuery.trim());
-        scheduleAutosave({ skipGitHub: true });
+        saveState();
         renderChaptersGrid(Boolean(state.searchQuery.trim()));
       });
 
@@ -3235,14 +3041,14 @@
         searchInput.value = "";
         state.searchQuery = "";
         clearSearchBtn.classList.add("hidden");
-        scheduleAutosave({ skipGitHub: true });
+        saveState();
         renderChaptersGrid(false);
       });
 
       document.querySelectorAll(".status-filter-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.statusFilter = btn.dataset.statusFilter || "all";
-          scheduleAutosave({ skipGitHub: true });
+          saveState();
           renderWorkspace(true);
         });
       });
@@ -3252,7 +3058,7 @@
         state.statusFilter = "all";
         if (searchInput) searchInput.value = "";
         clearSearchBtn?.classList.add("hidden");
-        scheduleAutosave({ skipGitHub: true });
+        saveState();
         renderWorkspace(false);
       });
 
@@ -3297,7 +3103,7 @@
       document.querySelectorAll(".preset-weight-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.calc.weight = Number(btn.dataset.preset) || 70;
-          scheduleAutosave({ skipGitHub: true });
+          saveState();
           renderCalculators();
         });
       });
@@ -3308,7 +3114,7 @@
           if (id === "calc-sex") state.calc.sex = e.target.value;
           if (id === "calc-height") state.calc.height = Number(e.target.value) || 175;
           if (id === "calc-tbsa") state.calc.tbsa = Number(e.target.value) || 0;
-          scheduleAutosave({ skipGitHub: true });
+          saveState();
           renderCalculators();
         });
       });
@@ -3316,7 +3122,7 @@
       document.querySelectorAll(".calc-cat-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.calc.category = btn.dataset.cat;
-          scheduleAutosave({ skipGitHub: true });
+          saveState();
           renderCalculators();
         });
       });
@@ -3359,10 +3165,31 @@
         handleAiQuery(q);
       });
 
-      // Settings Modal bindings
+      // Settings Modal & GitHub JSON Autosave bindings
       const settingsModal = document.getElementById("settings-modal");
+      const apiKeyInput = document.getElementById("gemini-api-key-input");
+
+      function readGhFormIntoState() {
+        state.github = {
+          owner: (document.getElementById("gh-owner-input")?.value || "").trim() || "RayanBuRakan",
+          repo: (document.getElementById("gh-repo-input")?.value || "").trim() || "Rosen-BuRakan",
+          branch: (document.getElementById("gh-branch-input")?.value || "").trim() || "main",
+          filePath: (document.getElementById("gh-path-input")?.value || "").trim() || "Rosen-BuRakan",
+          debounceSec: Math.max(1, Number(document.getElementById("gh-debounce-input")?.value) || 6),
+          autosaveEnabled: Boolean(document.getElementById("gh-autosave-enabled")?.checked),
+          token: (document.getElementById("gh-token-input")?.value || "").trim()
+        };
+      }
+
+      document.getElementById("header-gh-pill")?.addEventListener("click", () => {
+        if (apiKeyInput) apiKeyInput.value = state.geminiApiKey || "";
+        refreshGhSettingsUi();
+        settingsModal.classList.remove("hidden");
+      });
+
       document.getElementById("btn-open-settings")?.addEventListener("click", () => {
-        populateSettingsInputs();
+        if (apiKeyInput) apiKeyInput.value = state.geminiApiKey || "";
+        refreshGhSettingsUi();
         settingsModal.classList.remove("hidden");
       });
       document.getElementById("btn-close-settings")?.addEventListener("click", () => {
@@ -3372,72 +3199,63 @@
         if (e.target === settingsModal) settingsModal.classList.add("hidden");
       });
 
-      document.getElementById("btn-save-gh-config")?.addEventListener("click", () => {
-        readGitHubInputsIntoState();
-        writeLocalStorageNow();
-        if (!hasGitHubConfig()) {
-          setGitHubStatus("unconfigured", "GitHub owner, repo, path, or token missing.");
-          showToast("Saved partial settings; enter owner, repo, path, and token to enable GitHub sync.", "warning");
-        } else if (!navigator.onLine) {
-          setGitHubStatus("queued", "Offline Queued / Pending GitHub Sync — will sync when online.");
-          showToast("GitHub settings saved offline; queued for sync when online.", "info");
-        } else {
-          setGitHubStatus("synced", `GitHub settings saved (${state.github.owner}/${state.github.repo})`);
-          showToast("Saved GitHub autosave settings", "success");
-        }
+      document.getElementById("btn-save-gh-settings")?.addEventListener("click", () => {
+        readGhFormIntoState();
+        saveState(true);
+        refreshGhSettingsUi();
+        showToast(`Saved GitHub JSON path: ${state.github.filePath} ✅`, "success");
       });
 
       document.getElementById("btn-clear-gh-token")?.addEventListener("click", () => {
-        document.getElementById("gh-token").value = "";
-        readGitHubInputsIntoState();
-        writeLocalStorageNow();
-        setGitHubStatus("unconfigured", "GitHub token cleared from local storage.");
-        showToast("Cleared GitHub Personal Access Token", "info");
+        if (!state.github) state.github = { ...defaultState.github };
+        state.github.token = "";
+        const tokEl = document.getElementById("gh-token-input");
+        if (tokEl) tokEl.value = "";
+        saveState(true);
+        refreshGhSettingsUi();
+        showToast("Cleared GitHub token from browser", "info");
       });
 
-      document.getElementById("btn-settings-sync-github")?.addEventListener("click", () => {
-        readGitHubInputsIntoState();
-        writeLocalStorageNow();
-        syncStateToGitHub({ silentToast: false });
+      document.getElementById("btn-sync-now-gh")?.addEventListener("click", () => {
+        readGhFormIntoState();
+        saveState(true);
+        syncStateToGitHub(false);
       });
 
-      document.getElementById("btn-settings-pull-github")?.addEventListener("click", () => {
-        readGitHubInputsIntoState();
-        writeLocalStorageNow();
+      document.getElementById("btn-pull-latest-gh")?.addEventListener("click", () => {
+        readGhFormIntoState();
+        saveState(true);
         pullLatestFromGitHub();
       });
 
       document.getElementById("btn-save-api-key")?.addEventListener("click", () => {
-        state.geminiApiKey = String(document.getElementById("gemini-api-key-input")?.value || "").trim();
-        writeLocalStorageNow();
+        state.geminiApiKey = (apiKeyInput?.value || "").trim();
+        saveState();
         showToast(state.geminiApiKey ? "Saved Gemini API key" : "Cleared Gemini API key", "success");
       });
 
       document.getElementById("btn-export-json")?.addEventListener("click", () => {
         try {
-          const payload = JSON.stringify({
-            ...buildPortableStudySnapshot(),
+          const exportObj = {
+            ...state,
             github: {
-              owner: state.github.owner,
-              repo: state.github.repo,
-              branch: state.github.branch,
-              path: state.github.path,
-              autosaveEnabled: state.github.autosaveEnabled,
-              debounceSec: state.github.debounceSec
+              ...(state.github || defaultState.github),
+              token: ""
             }
-          }, null, 2);
+          };
+          const payload = JSON.stringify(exportObj, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "rosens-em-10th-study-backup.json";
+          a.download = "Rosen-BuRakan.json";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast("Exported JSON backup ⬇️", "success");
+          showToast("Exported Rosen-BuRakan.json ⬇️", "success");
         } catch (err) {
-          showToast("Failed to export JSON backup", "warning");
+          showToast("Failed to export JSON", "warning");
         }
       });
 
@@ -3448,13 +3266,27 @@
         reader.onload = () => {
           try {
             const imported = JSON.parse(String(reader.result || "{}"));
-            const preservedToken = state.github.token;
-            state = mergeImportedState(imported);
-            if (!state.github.token && preservedToken) {
-              state.github.token = preservedToken;
-            }
-            writeLocalStorageNow();
-            populateSettingsInputs();
+            const base = cloneDefaultState();
+            const existingToken = state.github?.token || "";
+            state = {
+              ...base,
+              ...imported,
+              activeTab: Math.min(19, Math.max(1, Number(imported.activeTab) || 1)),
+              completed: Array.isArray(imported.completed) ? imported.completed : [],
+              bookmarks: Array.isArray(imported.bookmarks) ? imported.bookmarks : [],
+              notes: imported.notes && typeof imported.notes === "object" ? imported.notes : {},
+              tabPdfMeta: normalizeTabPdfMeta(imported.tabPdfMeta),
+              chapterPdfLinks: imported.chapterPdfLinks && typeof imported.chapterPdfLinks === "object" ? imported.chapterPdfLinks : {},
+              calc: { ...base.calc, ...(imported.calc || {}) },
+              github: {
+                ...base.github,
+                ...(imported.github || {}),
+                filePath: (imported.github && imported.github.filePath) || "Rosen-BuRakan",
+                token: existingToken
+              }
+            };
+            saveState();
+            refreshGhSettingsUi();
             renderWorkspace(false);
             showToast("Restored JSON backup ⬆️", "success");
           } catch (err) {
@@ -3467,11 +3299,11 @@
 
       document.getElementById("btn-reset-all-data")?.addEventListener("click", () => {
         Object.keys(tabViewerSessions).forEach((k) => revokeSessionUrls(tabViewerSessions[k]));
+        const preservedGh = { ...(state.github || defaultState.github) };
         state = cloneDefaultState();
-        writeLocalStorageNow();
-        syncStatus.pendingGitHubPush = false;
-        setGitHubStatus("unconfigured", "Configure GitHub owner, repo, path & token in Settings to autosave.");
-        populateSettingsInputs();
+        state.github = preservedGh;
+        saveState();
+        refreshGhSettingsUi();
         renderWorkspace(false);
         showToast("Reset all local study data", "warning");
       });
