@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rosen's EM 170" />
-  <title>Rosen's EM Study Hub — Complete 170-Chapter Board &amp; Shift Mastery Platform</title>
+  <meta name="apple-mobile-web-app-title" content="روزن الطوارئ 10" />
+  <meta name="description" content="تطبيق ويب تقدمي (PWA) عربي متكامل لدراسة مرجع روزن لطب الطوارئ (الإصدار العاشر) عبر 19 تبويباً و190 فصلاً، مع مساعد ذكاء اصطناعي للملفات وحاسبة جرعات الأدوية." />
+  <title>موسوعة روزن لطب الطوارئ (الإصدار العاشر) — PWA</title>
+
+  <!-- Google Fonts: Tajawal & Cairo for crisp Arabic medical typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -19,53 +23,2694 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'Tajawal', 'system-ui', 'sans-serif'],
-            arabic: ['Tajawal', 'Inter', 'sans-serif']
+            sans: ['Tajawal', 'Cairo', 'sans-serif'],
+            display: ['Cairo', 'Tajawal', 'sans-serif']
           },
           colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              900: '#1e3a8a'
-            }
+            obsidian: '#0b0e14',
+            charcoal: '#121722',
+            slatepanel: '#182030',
+            slateelev: '#1f293d',
+            gold: '#d4af37',
+            goldlight: '#f3d27a',
+            golddark: '#9e7c1c'
+          },
+          boxShadow: {
+            goldglow: '0 0 0 1px rgba(212, 175, 55, 0.25), 0 10px 30px -10px rgba(0, 0, 0, 0.75)',
+            card: '0 8px 24px -6px rgba(0, 0, 0, 0.65)'
           }
         }
       }
     };
   </script>
+
   <style>
-    /* Custom scrollbar & refined transitions */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .chapter-highlight {
-      animation: highlightPulse 2.4s ease-out;
+    /* Custom scrollbar & refined RTL medical UI styles */
+    :root {
+      color-scheme: dark;
     }
-    @keyframes highlightPulse {
-      0% { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.75); transform: scale(1.006); }
-      70% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); transform: scale(1); }
-      100% { box-shadow: none; }
+
+    body {
+      background-color: #0b0e14;
+      color: #f1f5f9;
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Thin custom scrollbars for 19-tab bar and drawers */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #121722;
+      border-radius: 999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #2b3852;
+      border-radius: 999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    details > summary {
+      list-style: none;
+    }
+
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
     }
   </style>
-</head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200">
 
-  <!-- TOP STICKY NAVIGATION & CONTROL BAR -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
-      <!-- Row 1: Brand, Search, Primary Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
-            <i class="fa-solid fa-staff-snake text-lg"></i>
+  <!-- Inline SVG App Icon & Web App Manifest Data URI -->
+  <script id="pwa-manifest-setup">
+    (function setupManifestAndIcon() {
+      // Inline SVG icon representing an emergency medical cross & gold star/compass
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#121722"/>
+            <stop offset="100%" stop-color="#0b0e14"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f3d27a"/>
+            <stop offset="100%" stop-color="#d4af37"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#d4af37" stroke-opacity="0.45" stroke-width="6"/>
+        <path d="M216 116h80v100h100v80H296v100h-80V296H116v-80h100z" fill="url(#goldGrad)"/>
+        <circle cx="384" cy="128" r="24" fill="#10b981"/>
+      </svg>`;
+
+      const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      // Set apple-touch-icon and shortcut icon links dynamically
+      const iconLink = document.createElement('link');
+      iconLink.rel = 'icon';
+      iconLink.type = 'image/svg+xml';
+      iconLink.href = iconDataUri;
+      document.head.appendChild(iconLink);
+
+      const appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      appleLink.href = iconDataUri;
+      document.head.appendChild(appleLink);
+
+      const manifestObj = {
+        name: "موسوعة روزن لطب الطوارئ (الإصدار العاشر)",
+        short_name: "روزن الطوارئ 10",
+        description: "تطبيق ويب تقدمي (PWA) لمذاكرة مرجع Rosen's Emergency Medicine (10th Edition) عبر 19 تبويباً و190 فصلاً مع حاسبة جرعات ومساعد ذكاء اصطناعي.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b0e14",
+        theme_color: "#0b0e14",
+        dir: "rtl",
+        lang: "ar",
+        orientation: "any",
+        icons: [
+          {
+            src: iconDataUri,
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = manifestDataUri;
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+</head>
+
+<body class="bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-goldlight min-h-screen flex flex-col">
+
+  <!-- Toast / Status Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-6 sm:max-w-md z-50 pointer-events-none flex flex-col gap-2" aria-live="polite"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-charcoal/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title & Badge -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-goldlight via-gold to-golddark text-obsidian font-display font-extrabold flex items-center justify-center shadow-goldglow shrink-0 text-lg">
+          R10
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display font-extrabold text-base sm:text-xl text-white truncate">
+              موسوعة روزن لطب الطوارئ <span class="text-gold">(الإصدار العاشر)</span>
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              PWA • 19 تبويباً • 190 فصلاً
+            </span>
           </div>
+          <p class="text-xs text-slate-400 truncate">
+            مبني على ملفات الدراسة المرفقة: <span class="text-slate-300">chapters-1-60-compact</span> • <span class="text-slate-300">chapters-61-140-v3</span> • <span class="text-slate-300">chapters-141-192-merged</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-open-calc" type="button" class="px-3.5 py-2 rounded-xl bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow">
+          <span>🧮</span>
+          <span>حاسبة الجرعات</span>
+        </button>
+
+        <button id="btn-open-ai" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-l from-gold to-goldlight hover:brightness-105 text-obsidian text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shadow-goldglow">
+          <span>🤖</span>
+          <span>مساعد الذكاء الاصطناعي</span>
+        </button>
+
+        <button id="btn-install-pwa" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-bold transition items-center gap-1.5">
+          <span>📲</span>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button id="btn-open-settings" type="button" class="p-2 rounded-xl bg-slatepanel hover:bg-slateelev text-slate-300 border border-slate-700/80 transition" title="إعدادات الدراسة ومفتاح Gemini API" aria-label="الإعدادات">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Study Progress Strip -->
+    <div class="bg-obsidian/90 border-t border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+          <span class="text-slate-400 shrink-0">تقدم المذاكرة:</span>
+          <div class="flex-1 h-2.5 bg-slatepanel rounded-full overflow-hidden border border-slate-800">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-gold transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="global-progress-text" class="font-bold text-goldlight tabular-nums shrink-0">0 / 190 (0%)</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-toggle-answers" type="button" class="px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-slate-200 border border-slate-700/80 font-medium transition">
+            👁️ إظهار/إخفاء إجابات الأسئلة
+          </button>
+          <button id="btn-filter-bookmarked" type="button" class="px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-amber-300 border border-amber-500/30 font-medium transition">
+            ⭐ المحفوظة (<span id="bookmark-count">0</span>)
+          </button>
+          <button id="btn-filter-studied" type="button" class="px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-emerald-300 border border-emerald-500/30 font-medium transition">
+            ✅ المنجزة (<span id="studied-count">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Search & Quick Filter Bar -->
+    <section class="bg-charcoal border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-card no-print">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+        <div class="relative flex-1">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="ابحث برقم الفصل (مثلاً 61، 138، 151)، اسم المرض، دواء، جرعة، تحذير أحمر، أو سؤال مراجعة..."
+            class="w-full bg-obsidian text-slate-100 placeholder-slate-500 border border-slate-700/90 focus:border-gold focus:ring-2 focus:ring-gold/20 rounded-xl pr-10 pl-10 py-2.5 text-sm outline-none transition"
+          />
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <button id="btn-clear-search" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-xs px-2 py-0.5 rounded bg-slatepanel text-slate-300 hover:text-white">
+            مسح
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="batch-filter" class="bg-obsidian text-slate-200 border border-slate-700/90 focus:border-gold rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none">
+            <option value="all">جميع الملفات / الفصول (1–190)</option>
+            <option value="detailed">الفصول ذات الملاحظات التفصيلية الكاملة</option>
+            <option value="batch_1_60">ملف الفصول 1–60 (compact)</option>
+            <option value="batch_61_140">ملف الفصول 61–140 (v3)</option>
+            <option value="batch_141_192">ملف الفصول 141–192 (merged)</option>
+          </select>
+
+          <button id="btn-expand-all" type="button" class="px-3 py-2.5 rounded-xl bg-slatepanel hover:bg-slateelev text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition">
+            فتح جميع تفاصيل التبويب
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Status / Active Filter Pill -->
+      <div id="active-filter-banner" class="hidden mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+        <span id="filter-summary-text" class="text-goldlight font-medium"></span>
+        <button id="btn-reset-filters" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 font-bold">
+          إعادة ضبط الفلاتر
+        </button>
+      </div>
+    </section>
+
+    <!-- 19-Tab Navigation Bar (10 Chapters per Tab = 190 Chapters) -->
+    <section aria-label="تبويبات الفصول الـ 19" class="no-print">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display font-bold text-sm sm:text-base text-slate-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-gold"></span>
+          <span>التنقل بين التبويبات الـ 19 (كل تبويب يضم 10 فصول متسلسلة)</span>
+        </h2>
+        <span id="current-tab-range-badge" class="text-xs font-bold text-gold bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full tabular-nums">
+          التبويب 1: الفصول 1 – 10
+        </span>
+      </div>
+
+      <div id="tabs-bar" class="flex gap-2 overflow-x-auto custom-scroll pb-2">
+        <!-- Populated dynamically with Tab 1 .. Tab 19 -->
+      </div>
+    </section>
+
+    <!-- Active Tab Header Banner -->
+    <section id="tab-overview-card" class="bg-gradient-to-l from-charcoal via-slatepanel to-charcoal border border-gold/25 rounded-2xl p-4 sm:p-5 shadow-card">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <span id="tab-badge" class="px-3 py-1 rounded-full bg-gold text-obsidian font-display font-extrabold text-xs">
+              التبويب 1
+            </span>
+            <span id="tab-chapters-span" class="px-3 py-1 rounded-full bg-obsidian/80 text-goldlight border border-gold/30 font-bold text-xs tabular-nums">
+              الفصل 1 إلى الفصل 10
+            </span>
+            <span id="tab-completion-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-xs tabular-nums">
+              منجز 0 / 10
+            </span>
+          </div>
+          <h3 id="tab-title" class="font-display font-extrabold text-lg sm:text-2xl text-white">
+            التبويب 1: أساسيات الإنعاش، مجرى الهواء، والرضوض الأولية (الفصول 1–10)
+          </h3>
+          <p id="tab-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1">
+            يضم هذا التبويب 10 فصول متسلسلة من الفصول 1 إلى 10 ضمن نطاق ملف (rosens-em-chapters-1-60-compact.pdf).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0 no-print">
+          <button id="btn-prev-tab" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-slateelev text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition">
+            → التبويب السابق
+          </button>
+          <button id="btn-mark-tab-studied" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-bold transition">
+            ✓ تعليم فصول التبويب كمنجزة
+          </button>
+          <button id="btn-next-tab" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-slateelev text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition">
+            التبويب التالي ←
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Sequential Chapters Container -->
+    <section id="chapters-grid" class="space-y-4" aria-label="قائمة الفصول العشرة في التبويب الحالي">
+      <!-- Populated dynamically with the 10 sequential chapters of the active tab -->
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-charcoal border-t border-slate-800/90 py-5 px-4 text-center text-xs text-slate-400 mt-10 no-print">
+    <div class="max-w-7xl mx-auto space-y-1.5">
+      <p class="text-slate-300 font-semibold">
+        موسوعة روزن لطب الطوارئ (الإصدار العاشر) — أداة دراسية مرجعية للطلاب والأطباء المقيمين (RTL PWA)
+      </p>
+      <p>
+        تنبيه سريري: جميع الجرعات والعتبات والآليات المذكورة مستندة إلى الملفات المرفقة في التطبيق ويجب التحقق منها سريرياً وبروتوكولياً قبل التطبيق المباشر على المرضى.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER / MODAL 1: MEDICATION DOSAGE & CLINICAL CALCULATOR             -->
+  <!-- ===================================================================== -->
+  <div id="calc-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="bg-charcoal border border-gold/35 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-4 bg-slatepanel border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧮</span>
           <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight
+            <h2 id="calc-modal-title" class="font-display font-extrabold text-base sm:text-xl text-white">
+              حاسبة جرعات الأدوية والحسابات السريرية من الملفات
+            </h2>
+            <p class="text-xs text-slate-400">
+              مبنية حصراً على الجرعات والتركيزات والمعادلات الواردة في ملفات روزن المرفقة مع ذكر رقم الفصل والتحذيرات
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-calc" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-sm font-bold transition">
+          ✕ إغلاق
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-6">
+        <!-- Patient Anthropometric & Clinical Parameters Card -->
+        <div class="bg-obsidian border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-display font-bold text-sm sm:text-base text-goldlight">
+              1. معطيات المريض والقياسات السريرية (تُحفظ تلقائياً كإعدادات مسبقة)
+            </h3>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" data-preset="70" class="preset-weight-btn px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-xs font-bold text-slate-200 border border-slate-700">
+                بالغ 70 كجم
+              </button>
+              <button type="button" data-preset="85" class="preset-weight-btn px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-xs font-bold text-slate-200 border border-slate-700">
+                بالغ 85 كجم
+              </button>
+              <button type="button" data-preset="20" class="preset-weight-btn px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-xs font-bold text-slate-200 border border-slate-700">
+                طفل 20 كجم
+              </button>
+              <button type="button" data-preset="10" class="preset-weight-btn px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slateelev text-xs font-bold text-slate-200 border border-slate-700">
+                رضيع/طفل 10 كجم
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label for="calc-weight" class="block text-xs font-bold text-slate-300 mb-1">الوزن الفعلي (كجم / kg)</label>
+              <input id="calc-weight" type="number" step="0.5" min="1" max="300" value="70" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white tabular-nums outline-none" />
+            </div>
+
+            <div>
+              <label for="calc-sex" class="block text-xs font-bold text-slate-300 mb-1">الجنس (لحساب الوزن المثالي IBW)</label>
+              <select id="calc-sex" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white outline-none">
+                <option value="male">ذكر (Male)</option>
+                <option value="female">أنثى (Female)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="calc-height" class="block text-xs font-bold text-slate-300 mb-1">الطول (سم / cm — لـ IBW وحجم المد)</label>
+              <input id="calc-height" type="number" step="1" min="45" max="230" value="175" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white tabular-nums outline-none" />
+            </div>
+
+            <div>
+              <label for="calc-tbsa" class="block text-xs font-bold text-slate-300 mb-1">نسبة الحرق (%TBSA — لإنعاش الحروق)</label>
+              <input id="calc-tbsa" type="number" step="1" min="0" max="100" value="25" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white tabular-nums outline-none" />
+            </div>
+          </div>
+
+          <!-- IBW & Tidal Volume Summary Strip -->
+          <div id="ibw-summary-strip" class="mt-4 pt-3.5 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Category Selector Tabs Inside Calculator -->
+        <div class="flex gap-2 overflow-x-auto custom-scroll pb-1" id="calc-category-tabs">
+          <button type="button" data-cat="seizure" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-gold text-obsidian font-extrabold text-xs sm:text-sm whitespace-nowrap">
+            ⚡ الحالة الصرعية (Ch. 61 / Ch. 138)
+          </button>
+          <button type="button" data-cat="rsi" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-obsidian text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap">
+            🫁 التنبيب السريع RSI والمجرى الهوائي (Ch. 1, 2, 151)
+          </button>
+          <button type="button" data-cat="trauma_shock" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-obsidian text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap">
+            🩸 الرضوض والصدمة والحروق (Ch. 3, 71, 81, 88)
+          </button>
+          <button type="button" data-cat="endocrine_id_anaph" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-obsidian text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap">
+            💉 التأق، DKA، الكظر، العدوى والتخدير الموضعي (Ch. 65, 68, 69, 76, 80, 160)
+          </button>
+          <button type="button" data-cat="acidbase_formulas" class="calc-cat-btn px-3.5 py-2 rounded-xl bg-obsidian text-slate-300 border border-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap">
+            🧪 الحموضة-القلوية والشوارد والمعادلات (Ch. 68, 112, 113, 175, 176)
+          </button>
+        </div>
+
+        <!-- Calculated Medication Cards Area -->
+        <div id="calc-results-container" class="space-y-4">
+          <!-- Populated dynamically based on selected calculator category -->
+        </div>
+
+        <!-- Interactive Acid-Base, Corrected Na & NNT Mini-Calculator -->
+        <div class="bg-obsidian border border-gold/25 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h3 class="font-display font-bold text-sm sm:text-base text-goldlight">
+            2. حاسبة تفاعلية سريعة: الفجوة الأنيونية، الصوديوم المصحح، معادلة وينتر، و NNT
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div>
+              <label for="ab-na" class="block text-[11px] text-slate-400 mb-1">Na (mEq/L)</label>
+              <input id="ab-na" type="number" value="136" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="ab-cl" class="block text-[11px] text-slate-400 mb-1">Cl (mEq/L)</label>
+              <input id="ab-cl" type="number" value="100" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="ab-hco3" class="block text-[11px] text-slate-400 mb-1">HCO3 (mEq/L)</label>
+              <input id="ab-hco3" type="number" value="14" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="ab-glu" class="block text-[11px] text-slate-400 mb-1">Glucose (mg/dL)</label>
+              <input id="ab-glu" type="number" value="450" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="ab-cer" class="block text-[11px] text-slate-400 mb-1">نسبة مجموعة الضبط CER (%)</label>
+              <input id="ab-cer" type="number" step="0.1" value="15" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="ab-eer" class="block text-[11px] text-slate-400 mb-1">نسبة مجموعة التدخل EER (%)</label>
+              <input id="ab-eer" type="number" step="0.1" value="10" class="w-full bg-charcoal border border-slate-700 rounded-xl px-2.5 py-1.5 text-sm text-white tabular-nums" />
+            </div>
+          </div>
+
+          <div id="ab-formula-outputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER / MODAL 2: AI STUDY & SOURCE Q&A ASSISTANT                     -->
+  <!-- ===================================================================== -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="bg-charcoal border border-gold/35 rounded-2xl w-full max-w-4xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- AI Header -->
+      <div class="px-4 sm:px-6 py-4 bg-slatepanel border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🤖</span>
+          <div>
+            <h2 id="ai-modal-title" class="font-display font-extrabold text-base sm:text-xl text-white">
+              مساعد الذكاء الاصطناعي للملفات (AI Study & Source Q&A)
+            </h2>
+            <p id="ai-mode-indicator" class="text-xs text-emerald-300">
+              يعمل فورياً دون إنترنت عبر قاعدة بيانات الفصول والملفات المرفقة • مع إمكانية تفعيل Gemini API من الإعدادات
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-ai" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-sm font-bold transition">
+          ✕ إغلاق
+        </button>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-4 sm:px-6 py-2.5 bg-obsidian/80 border-b border-slate-800/80 flex items-center gap-2 overflow-x-auto custom-scroll shrink-0">
+        <span class="text-xs text-slate-400 shrink-0">أسئلة سريعة:</span>
+        <button type="button" data-prompt="ما هي جرعات أدوية الحالة الصرعية (Status Epilepticus) والخطوط العلاجية في الملفات؟" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          جرعات الصرع الصرعي
+        </button>
+        <button type="button" data-prompt="ما هي عتبة التسمم بالأسيتامينوفين وبروتوكول N-acetylcysteine والتحذيرات في الملفات؟" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          التسمم بالأسيتامينوفين
+        </button>
+        <button type="button" data-prompt="كيف يتم التعامل مع فرط البوتاسيوم (Hyperkalemia) وتغيرات التخطيط والعلاج العاجل؟" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          فرط البوتاسيوم
+        </button>
+        <button type="button" data-prompt="ما هي معايير الحماض الكيتوني السكري (DKA) وحالة HHS وجرعة الأنسولين والسوائل؟" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          الحماض الكيتوني السكري
+        </button>
+        <button type="button" data-prompt="ما هي قواعد مجرى الهواء والتنبيب السريع RSI وحساب الوزن المثالي وحجم المد؟" class="ai-chip px-3 py-1 rounded-full bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/25 text-xs font-medium whitespace-nowrap transition">
+          قواعد مجرى الهواء
+        </button>
+      </div>
+
+      <!-- Chat History -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-4">
+        <!-- Initial welcome message populated by JS -->
+      </div>
+
+      <!-- Chat Input Form -->
+      <form id="ai-chat-form" class="p-3 sm:p-4 bg-slatepanel border-t border-slate-800 flex items-center gap-2.5 shrink-0">
+        <input
+          id="ai-prompt-input"
+          type="text"
+          placeholder="اكتب سؤالك السريري أو ابحث في الفصول والملفات المرفقة..."
+          class="flex-1 bg-obsidian text-slate-100 placeholder-slate-500 border border-slate-700 focus:border-gold rounded-xl px-4 py-2.5 text-sm outline-none"
+          required
+        />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-gold to-goldlight text-obsidian font-extrabold text-sm hover:brightness-105 transition shrink-0">
+          إرسال ↑
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SETTINGS, GEMINI API KEY & OFFLINE STUDY DATA TOOLS        -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="bg-charcoal border border-slate-700 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slatepanel border-b border-slate-800 flex items-center justify-between">
+        <h2 id="settings-modal-title" class="font-display font-extrabold text-base sm:text-lg text-white">
+          ⚙️ إعدادات المذاكرة، الذكاء الاصطناعي، والبيانات المحلية
+        </h2>
+        <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-obsidian text-slate-300 hover:text-white text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 text-sm">
+        <!-- Gemini API Key Configuration -->
+        <div class="bg-obsidian border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <label for="gemini-api-key-input" class="block font-bold text-goldlight">
+            مفتاح Gemini API الاختياري (للتوليد المتقدم المستند إلى سياق الملفات)
+          </label>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            يعمل مساعد الذكاء الاصطناعي تلقائياً وبدون إنترنت عبر محرك الاسترجاع المحلي المدمج في قاعدة بيانات التطبيق. إذا أدخلت مفتاح Gemini API هنا، سيقوم المساعد بإرسال سؤالك مع المقتطفات ذات الصلة من الملفات إلى Gemini، مع العودة التلقائية للمحرك المحلي في حال عدم توفر اتصال أو مفتاح.
+          </p>
+          <div class="flex gap-2">
+            <input
+              id="gemini-api-key-input"
+              type="password"
+              placeholder="AIzaSy..."
+              class="flex-1 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs text-white outline-none"
+            />
+            <button id="btn-save-api-key" type="button" class="px-3.5 py-2 rounded-xl bg-gold text-obsidian font-bold text-xs hover:brightness-105">
+              حفظ المفتاح
+            </button>
+          </div>
+        </div>
+
+        <!-- Service Worker & Offline Cache Status -->
+        <div class="bg-obsidian border border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-200">حالة التطبيق التقدمي (PWA) والتخزين المحلي</span>
+            <span id="sw-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slatepanel text-slate-300 border border-slate-700">
+              جاري الفحص...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            يتم حفظ حالة "تمت المذاكرة"، الفصول المحفوظة، ملاحظاتك الشخصية لكل فصل، وإعدادات الحاسبة في <code class="text-goldlight">localStorage</code>. كما يتعامل مسجل Service Worker بأمان مع بيئات <code class="text-slate-300">http/https</code> و <code class="text-slate-300">blob:</code> دون رمي أخطاء.
+          </p>
+        </div>
+
+        <!-- Export / Reset Progress -->
+        <div class="bg-obsidian border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-200 text-xs sm:text-sm">إدارة سجل المذاكرة والملاحظات</p>
+            <p class="text-xs text-slate-400">يمكنك تصدير ملخص ملاحظاتك وتقدمك أو إعادة ضبطه.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-notes" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+              📋 نسخ ملخص الملاحظات
+            </button>
+            <button id="btn-reset-progress" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+              🗑️ تصفير التقدم
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE KNOWLEDGE BASE, 19-TAB ARCHITECTURE & INTERACTIVE APP LOGIC -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. COMPLETE CHAPTER KNOWLEDGE BASE (FROM ATTACHED STUDY FILES)
+     * =========================================================================
+     * Maps exact chapter numbers to structured, unabridged clinical notes,
+     * thresholds, formulas, red flags, clinical pearls, Q&As (Q1/Q2), and
+     * on-call checklists extracted from the user's attached study files:
+     * - rosens-em-chapters-1-60-compact.pdf
+     * - rosens-em-chapters-61-140-v3.pdf
+     * - rosens-em-chapters-141-192-merged.pdf
+     */
+    const CHAPTER_DETAILS = {
+      1: {
+        title: "إدارة مجرى الهواء والتنبيب السريع (Airway Management & RSI)",
+        batch: "batch_1_60",
+        sourceRef: "rosens-em-chapters-1-60-compact.pdf • الفصل 1",
+        fundamentals: [
+          "التقييم السريع لسالكية مجرى الهواء، التهوية والأكسجة، وتوقع صعوبة مجرى الهواء أو التهوية بالكيس والقناع أو التنبيب الرغامي أو المجرى الهوائي الجراحي.",
+          "التحضير المسبق للأكسجة (Preoxygenation) وتجنب نقص الأكسجة أثناء فترة انقطاع النفس (Apneic oxygenation) عبر القنية الأنفية عالية التدفق أو الأكسجين عالي التدفق.",
+          "فهم تسلسل التنبيب السريع (RSI): التحضير، الأكسجة المسبقة، العلاج المسبق/الدعم الديناميكي، التحريض والتخدير + الإرخاء العضلي، التحقق من مكان الأنبوب، والرعاية بعد التنبيب."
+        ],
+        management: [
+          "أدوية التحريض في RSI: إيتوميدات (Etomidate) 0.3 mg/kg IV، كيتامين (Ketamine) 1.5–2 mg/kg IV (أو 0.5–1 mg/kg في الصدمة/عدم الاستقرار)، بروبوفول (Propofol) 1.5–2 mg/kg IV (مع خفض الجرعة ~50% في المرضى الهشين أو ناقصي الحجم).",
+          "المرخيات العضلية: سكسينيل كولين (Succinylcholine) 1.5 mg/kg IV للبالغين (2 mg/kg في الرضع) عند عدم وجود موانع، أو روكورونيوم (Rocuronium) 1.0–1.2 mg/kg IV.",
+          "التثبيت والرعاية بعد التنبيب: تأكيد موضع الأنبوب عبر قياس ثاني أكسيد الكربون نهاية الزفير (EtCO2 / Waveform capnography) والفحص السريري وتصوير الصدر، وتوفير التسكين والتخدير المستمر (مثل فنتانيل 1–2 mcg/kg/hr)."
+        ],
+        redFlags: [
+          "موانع السكسينيل كولين: فرط البوتاسيوم أو خطره (الحروق بعد >24–48 ساعة، السحق، الأمراض العصبية العضلية المزمنة/إزالة التعصيب)، والفرط الحراري الخبيث (Malignant hyperthermia).",
+          "هبوط الضغط الشديد بعد التحريض في مرضى الصدمة أو نقص الحجم أو الصدمة الإنتانية؛ يجب تصحيح الحجم أو تحضير رافعات الضغط (Vasopressors) مسبقاً."
+        ],
+        pearls: [
+          "سوجاماديكس (Sugammadex) بجرعة 16 mg/kg IV يُستخدم كعلاج إنقاذ فوري لعكس الإرخاء العميق بالروكورونيوم في سيناريو «لا يمكن التنبيب ولا يمكن التهوية» عند توفره.",
+          "الوضع الصحيح للمريض (Ear-to-sternal-notch / sniffing / ramping في السمنة) يحسن الرؤية الحنجرية ويزيد الاحتياطي الأكسجيني."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة الإيتوميدات والكيتامين والروكورونيوم القياسية في التنبيب السريع (RSI)؟",
+            a: "إيتوميدات 0.3 mg/kg IV، كيتامين 1.5–2 mg/kg IV (ويُخفّض إلى 0.5–1 mg/kg في الصدمة)، وروكورونيوم 1.0–1.2 mg/kg IV."
+          },
+          {
+            q: "س2: ما الوسيلة الذهبية لتأكيد وجود الأنبوب الرغامي داخل الرغامى فوراً؟",
+            a: "مخطط ثاني أكسيد الكربون نهاية الزفير الموجي (Waveform Capnography / EtCO2) مقترناً بالتقييم السريري."
+          }
+        ],
+        checklist: [
+          "تجهيز الشفط، الأكسجين، كيس التهوية، المنظار الحنجري/الفيديوي، وأنبوبين بأحجام مناسبة قبل البدء.",
+          "تجهيز رافع ضغط جاهز للسحب عند المرضى غير المستقرين ديناميكياً.",
+          "تأكيد EtCO2 + تثبيت الأنبوب + ضبط التهوية + بدء التسكين/التخدير بعد التنبيب."
+        ]
+      },
+
+      2: {
+        title: "التهوية الميكانيكية في قسم الطوارئ (Mechanical Ventilation in the ED)",
+        batch: "batch_1_60",
+        sourceRef: "rosens-em-chapters-1-60-compact.pdf • الفصل 2",
+        fundamentals: [
+          "حساب الوزن المثالي للجسم (Ideal Body Weight - IBW) بناءً على الطول والجنس لضبط حجم المد (Tidal Volume) بأمان وتجنب رض الضغط/الحجم الرئوي.",
+          "الموازنة بين الأكسجة (FiO2 و PEEP) والتهوية الدقائقية (معدل التنفس × حجم المد) للتحكم في PaCO2 ودرجة الحموضة (pH)."
+        ],
+        management: [
+          "البدء بحجم مد وقائي للرئة (Lung-protective tidal volume): 6–8 mL/kg IBW بشكل عام، و6 mL/kg IBW في متلازمة الضائقة التنفسية الحادة (ARDS).",
+          "ضبط PEEP لتحسين الأكسجة ومنع انخماص الحويصلات، ومراقبة ضغط الهضبة (Plateau pressure ≤ 30 cmH2O) وضغط القيادة (Driving pressure)."
+        ],
+        redFlags: [
+          "الاحتباس الهوائي وفرط التمدد الديناميكي (Auto-PEEP / Breath stacking) في الربو أو COPD مما يسبب انخفاضاً خطيراً في العائد الوريدي وهبوط الضغط أو استرواح الصدر الضاغط."
+        ],
+        pearls: [
+          "في الربو الحاد الميكانيكي: استخدم معدل تنفس منخفض نسبياً وزمن زفير أطول لتفريغ الهواء، وإذا حدث هبوط ضغط مفاجئ افصل المريض مؤقتاً عن المنفسة واضغط على الصدر برفق مع فحص استرواح الصدر."
+        ],
+        qa: [
+          {
+            q: "س1: ما حجم المد الموصى به في متلازمة الضائقة التنفسية الحادة (ARDS)؟",
+            a: "6 mL/kg من الوزن المثالي للجسم (IBW) مع الحفاظ على ضغط الهضبة (Plateau pressure) عند 30 cmH2O أو أقل."
+          },
+          {
+            q: "س2: ما الإجراء الفوري عند هبوط ضغط حاد مفاجئ لدى مريض مهوّى آلياً مصاب بربو شديد؟",
+            a: "فصل المريض عن جهاز التهوية مؤقتاً مع إتاحة زمن كافٍ للزفير، وتقييم استرواح الصدر الضاغط وانسداد الأنبوب."
+          }
+        ],
+        checklist: [
+          "حساب IBW بدقة من الطول والجنس وضبط حجم المد (6–8 mL/kg IBW أو 6 mL/kg في ARDS).",
+          "مراقبة Plateau pressure و Auto-PEEP والغازات الدموية بعد التعديل.",
+          "فحص استرواح الصدر والأنبوب فوراً عند أي تدهور مفاجئ في التشبع أو الضغط."
+        ]
+      },
+
+      3: {
+        title: "المقاربة الأولية لمريض الرضوض المتعددة (Initial Approach to the Trauma Patient)",
+        batch: "batch_1_60",
+        sourceRef: "rosens-em-chapters-1-60-compact.pdf • الفصل 3",
+        fundamentals: [
+          "التقييم الأولي المنهجي (Primary Survey - ABCDE) لكشف وعلاج الإصابات المهددة للحياة فور تشخيصها قبل الانتقال للفحص الثانوي.",
+          "الإنعاش المتحكم بالنزف (Damage Control Resuscitation) وتجنب الثالوث القاتل: انخفاض الحرارة، الحماض الاستقلابي، واعتلال التخثر (Hypothermia, Acidosis, Coagulopathy)."
+        ],
+        management: [
+          "إعطاء حمض الترانيكساميك (Tranexamic Acid - TXA): 1 g IV خلال 10 دقائق ثم 1 g IV خلال 8 ساعات، بشرط البدء خلال ≤ 3 ساعات من حدوث الإصابة الرضحية.",
+          "إيقاف النزف الخارجي المباشر، استخدام العاصبة (Tourniquet) عند الحاجة في نزف الأطراف، وتثبيت كسور الحوض وإعطاء منتجات الدم المتوازنة في النزف الشديد."
+        ],
+        redFlags: [
+          "استرواح الصدر الضاغط، استرواح الصدر المفتوح، الصدر السائب (Flail chest)، التدمي الصدري الضخم، ودكاك التامور (Cardiac tamponade) أثناء المسح الأولي."
+        ],
+        pearls: [
+          "البدء المبكر بحمض الترانيكساميك (TXA) خلال ≤ 3 ساعات يحسن البقاء في النزف الرضحي؛ أما إعطاؤه متأخراً بعد 3 ساعات فقد يزيد خطر النزف."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة حمض الترانيكساميك (TXA) والإطار الزمني الموصى به في الرضوض؟",
+            a: "1 g IV خلال 10 دقائق يتبعها 1 g IV خلال 8 ساعات، ويجب إعطاؤه خلال 3 ساعات أو أقل من الإصابة."
+          },
+          {
+            q: "س2: ما مكونات الثالوث القاتل في الرضوض الشديدة؟",
+            a: "انخفاض الحرارة (Hypothermia)، الحماض الاستقلابي (Acidosis)، واعتلال التخثر (Coagulopathy)."
+          }
+        ],
+        checklist: [
+          "إتمام ABCDE واستدعاء الجراحة/الرضوض مبكراً في الإصابات الشديدة.",
+          "إعطاء TXA (1 g خلال 10 دقائق ثم 1 g خلال 8 ساعات) إذا كان الزمن ≤ 3 ساعات.",
+          "تدفئة المريض بالسوائل والبطانيات وتجنب الإفراط العشوائي بالبللورات قبل السيطرة على النزف."
+        ]
+      },
+
+      61: {
+        title: "النوبات التشنجية والحالة الصرعية (Seizures and Status Epilepticus)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 61 (ويتقاطع مع الفصل 138)",
+        fundamentals: [
+          "الحالة الصرعية (Status Epilepticus) حالة طبية عصبية إسعافية تتطلب تدخلاً دوائياً فورياً لمنع الضرر العصبي الدائم والمضاعفات الجهازية.",
+          "البحث الدائم عن الأسباب القابلة للتصحيح الفوري مثل نقص سكر الدم، نقص الصوديوم، نقص الكالسيوم/المغنيسيوم، نقص الأكسجة، السموم، أو الإنتان العصبي/النزف."
+        ],
+        management: [
+          "الخط الأول (البنزوديازيبينات): لورازيبام (Lorazepam) 0.1 mg/kg IV (عادة 2–4 mg IV، ويمكن تكرارها مرة واحدة)، أو ميدازولام (Midazolam) 10 mg IM للبالغين (أو بجرعة وزنية للأطفال عند غياب خط وريدي سريع)، أو ديازيبام (Diazepam) 5–10 mg IV.",
+          "الخط الثاني (مضادات الصرع الوريدية): ليفيتيراسيتام (Levetiracetam) 60 mg/kg IV (حتى حد أقصى 4,500 mg)، أو فوسفينيتوين (Fosphenytoin) 20 mg PE/kg IV، أو فينيتوين (Phenytoin) 20 mg/kg IV، أو فالبروات (Valproate) 40 mg/kg IV."
+        ],
+        redFlags: [
+          "استمرار النشاط التشنجي رغم جرعات الخط الأول والثاني (الحالة الصرعية الحرارية Refractory SE) مما يستدعي التخدير بالتسريب الوريدي وتأمين مجرى الهواء والتهوية.",
+          "نقص سكر الدم غير المكتشف، ارتفاع الحرارة الشديد، انحلال الربيدات، أو الحماض اللبني الشديد."
+        ],
+        pearls: [
+          "قياس سكر الدم العشوائي (POC Glucose) فوراً في كل مريض تشنج أو اضطراب وعي، وإعطاء الدكستروز عند نقص السكر."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة اللورازيبام والميدازولام والديازيبام في الحالة الصرعية؟",
+            a: "لورازيبام 0.1 mg/kg IV (عادة 2–4 mg IV، قابلة للتكرار مرة واحدة)، ميدازولام 10 mg IM للبالغين، وديازيبام 5–10 mg IV."
+          },
+          {
+            q: "س2: ما جرعة الليفيتيراسيتام والفوسفينيتوين/الفينيتوين والفالبروات كخط ثانٍ؟",
+            a: "ليفيتيراسيتام 60 mg/kg IV (حتى 4,500 mg)، فوسفينيتوين 20 mg PE/kg IV، فينيتوين 20 mg/kg IV، أو فالبروات 40 mg/kg IV."
+          }
+        ],
+        checklist: [
+          "فحص مجرى الهواء والتنفس والدورة وسكر الدم فوراً.",
+          "إعطاء البنزوديازيبين فوراً ثم الانتقال السريع للخط الثاني إذا استمر التشنج.",
+          "تجهيز أدوية RSI ومجرى الهواء في حال عدم توقف النوبة."
+        ]
+      },
+
+      65: {
+        title: "التأق والشرى والوذمة الوعائية (Anaphylaxis, Urticaria, and Angioedema)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 65",
+        fundamentals: [
+          "التأق (Anaphylaxis) تفاعل تحسسي جهازي حاد مهدد للحياة يصيب الجلد/الأغشية المخاطية مع إصابة تنفسية أو هبوط ضغط أو أعراض هضمية شديدة."
+        ],
+        management: [
+          "الأدرينالين العضلي (Epinephrine IM) هو الدواء الأساسي والمنقذ للحياة: 0.3–0.5 mg IM في الوجه الأمامي الوحشي للفخذ للبالغين، و~0.01 mg/kg IM حتى 0.3–0.5 mg للأطفال (مع إمكانية التكرار كل 5–15 دقيقة عند الحاجة).",
+          "الاستلقاء/رفع الساقين، إعطاء السوائل البلورية الوريدية في هبوط الضغط، ومضادات الهيستامين والكورتيكوستيرويدات كعلاجات مساندة."
+        ],
+        redFlags: [
+          "وذمة الحنجرة/اللسان أو بحة الصوت أو الصرير (Stridor) والتشنج القصبي الشديد أو الصدمة التأقية المقاومة للجرعة الأولى."
+        ],
+        pearls: [
+          "لا تؤخر الأدرينالين العضلي أبداً لصالح مضادات الهيستامين أو الستيرويدات؛ فالأدرينالين هو العلاج الأول في التأق."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة الأدرينالين العضلي (IM) في التأق للبالغين والأطفال؟",
+            a: "0.3–0.5 mg IM للبالغين و~0.01 mg/kg IM (بحد أقصى 0.3–0.5 mg) للأطفال في الفخذ الوحشي."
+          },
+          {
+            q: "س2: ما هو التدخل الدوائي الأول والأهم في التأق؟",
+            a: "الأدرينالين العضلي الفوري (IM Epinephrine)."
+          }
+        ],
+        checklist: [
+          "حقن Epinephrine IM فوراً في الفخذ الأمامي الوحشي وتقييم المجرى الهوائي.",
+          "إعطاء سوائل وريدية وتحضير الأدرينالين الوريدي/التسريب في الحالات الشديدة المتكررة."
+        ]
+      },
+
+      68: {
+        title: "الحماض الكيتوني السكري وحالة فرط الأسمولية السكرية (DKA & HHS)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 68",
+        fundamentals: [
+          "الحماض الكيتوني السكري (DKA) يتميز بارتفاع سكر الدم (غالباً >250 mg/dL)، الحماض الأيضي ذي الفجوة الأنيونية المرتفعة (High AG metabolic acidosis)، والكيتونات في الدم/البول.",
+          "حالة فرط سكر الدم وفرط الأسمولية (HHS) تتميز بارتفاع شديد في سكر الدم والأسمولية المصلية مع جفاف شديد وغياب أو قلة الكيتوزية الواضحة."
+        ],
+        management: [
+          "تعويض السوائل الوريدية لتصحيح الجفاف ونقص التروية، ومراقبة البوتاسيوم قبل بدء الأنسولين الوريدي وتصحيحه عند انخفاضه.",
+          "تسريب الأنسولين المنتظم (Regular Insulin infusion) بجرعة ~0.1 units/kg/hr (ضمن نطاق 0.1–0.14 units/kg/hr حسب البروتوكول)، مع إضافة الدكستروز عند هبوط سكر الدم إلى ~200–250 mg/dL في DKA."
+        ],
+        redFlags: [
+          "نقص البوتاسيوم الشديد (<3.3 mEq/L) قبل بدء الأنسولين، أو الوذمة الدماغية خاصة في الأطفال والمراهقين، أو البحث عن محفزات خطيرة كالإنتان أو احتشاء عضلة القلب."
+        ],
+        pearls: [
+          "استخدم الصوديوم المصحح (Corrected Na) لتقييم صوديوم الدم الحقيقي في وجود فرط سكر الدم، ولا توقف الأنسولين عند وصول الجلوكوز إلى 200 mg/dL بل أضف الدكستروز لتصفية الفجوة الأنيونية."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة تسريب الأنسولين المنتظم الوريدي في DKA؟",
+            a: "حوالي 0.1 units/kg/hr (ضمن نطاق 0.1–0.14 units/kg/hr) مع متابعة السكر والشوارد والفجوة الأنيونية."
+          },
+          {
+            q: "س2: ما معادلة الصوديوم المصحح المذكورة في الملفات؟",
+            a: "الصوديوم المصحح = الصوديوم المقاس + 0.016 × (الجلوكوز - 100)."
+          }
+        ],
+        checklist: [
+          "سحب الغازات الدموية، الكيتونات، الجلوكوز، الشوارد، الكرياتينين، وتخطيط القلب (ECG).",
+          "فحص K+ قبل الأنسولين، بدء السوائل والأنسولين ~0.1 units/kg/hr، ومراقبة الفجوة الأنيونية."
+        ]
+      },
+
+      69: {
+        title: "القصور الكظري الحاد والأزمة الكظرية (Adrenal Insufficiency & Adrenal Crisis)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 69",
+        fundamentals: [
+          "الأزمة الكظرية حالة مهددة للحياة تتسم بهبوط ضغط مقاوم للسوائل أو صدمة غير مفسرة، ألم بطني/غثيان/قيء، وهزال شديد لدى مريض قصور كظري أو مستخدم للستيرويدات."
+        ],
+        management: [
+          "إعطاء هيدروكورتيزون (Hydrocortisone) 100 mg IV فوراً كجرعة تحميلية، يتبعها 50 mg IV كل 6 ساعات (أو 200 mg خلال 24 ساعة).",
+          "إعطاء محاليل وريدية (مثل المحلول الملحي/البلوري) وتصحيح نقص السكر أو نقص الصوديوم أو فرط البوتاسيوم وعلاج السبب المحفز كالعدوى."
+        ],
+        redFlags: [
+          "تأخير الهيدروكورتيزون بانتظار نتائج الكورتيزول أو ACTH في مريض مصاب بصدمة يُشتبه فيها بالأزمة الكظرية."
+        ],
+        pearls: [
+          "أي مريض تناول ستيرويدات جهازية بجرعات معتبرة لفترة كافية حديثاً أو خلال الأشهر الماضية معرض لخطر القصور الكظري الثانوي تحت الضغط الجسدي أو الإنتان."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة الهيدروكورتيزون الفورية في الأزمة الكظرية؟",
+            a: "100 mg IV كجرعة بدئية، ثم 50 mg IV كل 6 ساعات (أو 200 mg خلال 24 ساعة)."
+          },
+          {
+            q: "س2: هل يجب تأخير الهيدروكورتيزون لحين ظهور تحليل الكورتيزول؟",
+            a: "لا، يُعطى فوراً عند الاشتباه السريري في الأزمة الكظرية."
+          }
+        ],
+        checklist: [
+          "سحب عينات الدم الأساسية سريعاً ثم إعطاء Hydrocortisone 100 mg IV فوراً.",
+          "بدء 50 mg IV q6h (أو 200 mg/24h) مع الإنعاش بالسوائل ومراقبة الجلوكوز والشوارد."
+        ]
+      },
+
+      71: {
+        title: "الإنتان والصدمة الإنتانية (Sepsis and Septic Shock)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 71",
+        fundamentals: [
+          "الإنتان خلل وظيفي عضوي مهدد للحياة ناتج عن استجابة مناعية مختلة للعدوى، وتُعرّف الصدمة الإنتانية بالحاجة إلى رافعات الضغط للحفاظ على MAP ≥ 65 mmHg مع ارتفاع اللاكتات رغم الإنعاش السائلي المناسب."
+        ],
+        management: [
+          "إعطاء السوائل البلورية المتوازنة (Balanced Crystalloid) بجرعة 30 mL/kg IV في حالات نقص التروية أو الصدمة الإنتانية مع تقييم الاستجابة الديناميكية.",
+          "البدء المبكر بالمضادات الحيوية واسعة الطيف ورافعات الضغط عند الحاجة: نورإبينفرين (Norepinephrine) 0.01–3 mcg/kg/min كرافع ضغط أول، وفازوبريسين (Vasopressin) حتى 0.03 units/min كعامل إضافي."
+        ],
+        redFlags: [
+          "تأخر المضادات الحيوية أو السيطرة على بؤرة العدوى (Source control)، أو استمرار نقص التروية وارتفاع اللاكتات دون تصحيح ديناميكي."
+        ],
+        pearls: [
+          "نورإبينفرين هو رافع الضغط المختار مبدئياً في الصدمة الإنتانية، بينما يُضاف الفازوبريسين حتى 0.03 units/min لرفع الضغط أو تقليل جرعة النورإبينفرين."
+        ],
+        qa: [
+          {
+            q: "س1: ما حجم السوائل البلورية المذكور وجرعة النورإبينفرين والفازوبريسين في الصدمة الإنتانية؟",
+            a: "سوائل بلورية متوازنة 30 mL/kg IV، نورإبينفرين 0.01–3 mcg/kg/min، وفازوبريسين حتى 0.03 units/min."
+          },
+          {
+            q: "س2: ما هدف متوسط الضغط الشرياني (MAP) في الصدمة الإنتانية؟",
+            a: "الحفاظ على MAP ≥ 65 mmHg."
+          }
+        ],
+        checklist: [
+          "أخذ مزارع الدم واللاكتات والبدء الفوري بالمضادات الحيوية المناسبة.",
+          "إعطاء 30 mL/kg سوائل بلورية متوازنة وبدء Norepinephrine لتحقيق MAP ≥ 65 mmHg."
+        ]
+      },
+
+      76: {
+        title: "التهاب السحايا والتهاب الدماغ الفيروسي/الهربسي (Meningitis and Encephalitis)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 76",
+        fundamentals: [
+          "التهاب السحايا الجرثومي والتهاب الدماغ الهربسي (HSV encephalitis) حالات عدوى عصبية إسعافية تتطلب علاجاً تجريبياً فورياً لتقليل الوفاة والعجز العصبي الدائم."
+        ],
+        management: [
+          "علاج تجريبي مبكر يشمل فانكومايسين (Vancomycin) 15–20 mg/kg IV مع سيفالوسبورين الجيل الثالث (مثل سيفترياكسون/سيفوتاكسيم) وأمبيسلين عند الفئات المعرضة لليستيريا.",
+          "إضافة أسيكلوفير (Acyclovir) 10 mg/kg IV كل 8 ساعات عند الاشتباه بالتهاب الدماغ الفيروسي/HSV، مع تقييم الديكساميثازون في التهاب السحايا الجرثومي وفق البروتوكول."
+        ],
+        redFlags: [
+          "تأخير المضادات الحيوية أو الأسيكلوفير بسبب انتظار البزل القطني (LP) أو الأشعة المقطعية (CT) عند وجود اشتباه سريري قوي."
+        ],
+        pearls: [
+          "في التهاب الدماغ الهربسي (HSV)، قد تظهر الحمى وتغيرات السلوك أو التشنجات أو علامات الفص الصدغي؛ البدء الفوري بالأسيكلوفير 10 mg/kg IV q8h حاسم."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة الفانكومايسين والأسيكلوفير المذكورة في عدوى الجهاز العصبي المركزي؟",
+            a: "فانكومايسين 15–20 mg/kg IV وأسيكلوفير 10 mg/kg IV كل 8 ساعات."
+          },
+          {
+            q: "س2: هل يُؤجَّل إعطاء المضادات الحيوية إذا تأخر تصوير الدماغ أو البزل القطني؟",
+            a: "لا، يجب بدء العلاج التجريبي فوراً دون تأخير."
+          }
+        ],
+        checklist: [
+          "البدء الفوري بـ Vancomycin (15–20 mg/kg IV) + Ceftriaxone/Cefotaxime + Acyclovir (10 mg/kg IV q8h) عند الاشتباه.",
+          "تقييم مؤشرات الحاجة إلى CT قبل LP (مثل عجز عصبي بؤري، وذمة حليمة العصب، نقص مناعة، أو تشنج حديث)."
+        ]
+      },
+
+      80: {
+        title: "إصابات الأنسجة الرخوة والوقاية من الكزاز (Soft Tissue Injuries & Tetanus Prophylaxis)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 80",
+        fundamentals: [
+          "تقييم الجروح من حيث العمق، التلوث، الأجسام الغريبة، سلامة الأعصاب والأوتار والأوعية، وتحديد الحاجة إلى لقاح الكزاز والغلوبولين المناعي للكزاز (TIG)."
+        ],
+        management: [
+          "تنظيف وإرواء الجرح جيداً، إزالة الأنسجة الميتة والأجسام الغريبة، وإغلاق الجرح المناسب، مع إعطاء الغلوبولين المناعي للكزاز (Tetanus Immune Globulin - TIG) بجرعة 250 units IM عند الاستطباب في الجروح الملوثة/الخطرة مع تاريخ تحصين غير مكتمل أو مجهول."
+        ],
+        redFlags: [
+          "إصابة الأوتار أو الأعصاب أو الشرايين غير المكتشفة، الأجسام الغريبة المحتبسة، أو علامات العدوى العميقة/التهاب اللفافة الناخر."
+        ],
+        pearls: [
+          "فحص الحركة والمقاومة والحس وتروية الطرف قبل وبعد التخدير الموضعي في كل جرح طرفي."
+        ],
+        qa: [
+          {
+            q: "س1: ما جرعة الغلوبولين المناعي للكزاز (TIG) المذكورة في الملفات؟",
+            a: "250 units IM."
+          },
+          {
+            q: "س2: متى يُعطى TIG إضافة إلى لقاح الكزاز؟",
+            a: "في الجروح الملوثة أو الخطرة إذا كان سجل تحصين الكزاز غير مكتمل (أقل من 3 جرعات) أو غير معروف."
+          }
+        ],
+        checklist: [
+          "فحص الحس والحركة والأوتار والأوعية وتوثيقها قبل الإغلاق.",
+          "التحقق من حالة تحصين الكزاز وإعطاء اللقاح و/أو TIG 250 units IM حسب نوع الجرح وسجل التحصين."
+        ]
+      },
+
+      81: {
+        title: "الحروق الحرارية والكهربائية والكيميائية (Thermal, Electrical, and Chemical Burns)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 81",
+        fundamentals: [
+          "تقدير عمق الحرق ومساحة سطح الجسم المحروقة (%TBSA)، والبحث عن إصابة الاستنشاق أو الحروق المحيطية المهددة للتروية (Circumferential burns)."
+        ],
+        management: [
+          "إنعاش السوائل البلورية في الحروق الكبرى وفق صيغ الحروق (4 mL × kg × %TBSA أو 2 mL × kg × %TBSA وفق ATLS/ABA)، بحيث يُعطى نصف الحجم المحسوب خلال أول 8 ساعات من وقت الحرق (وليس من وقت الوصول)، وتُعدَّل السوائل لاستهداف إدرار بول (Urine Output) بمعدل 0.5 mL/kg/hr للبالغين و1.0 mL/kg/hr للأطفال."
+        ],
+        redFlags: [
+          "حروق الوجه/الرقبة أو السخام أو بحة الصوت أو الصرير التي تنذر بتورم مجرى الهواء وإغلاقه، أو الحروق الدائرية للصدر/الأطراف التي تتطلب خزع الخشكارة (Escharotomy)."
+        ],
+        pearls: [
+          "المعيار الحقيقي لفعالية إنعاش السوائل في الحروق هو إدرار البول (0.5 mL/kg/hr للبالغين و1.0 mL/kg/hr للأطفال)، مع تجنب الإفراط بالسوائل قدر الإمكان."
+        ],
+        qa: [
+          {
+            q: "س1: كيف يُحسب حجم السوائل في إنعاش الحروق ومتى يُعطى نصفه الأول؟",
+            a: "يُحسب وفق (4 أو 2 mL × الوزن بالكجم × %TBSA)، ويُعطى نصفه خلال أول 8 ساعات محسوبة من وقت حدوث الحرق."
+          },
+          {
+            q: "س2: ما هدف إدرار البول (Urine Output) أثناء إنعاش الحروق؟",
+            a: "0.5 mL/kg/hr للبالغين و1.0 mL/kg/hr للأطفال."
+          }
+        ],
+        checklist: [
+          "تقييم مجرى الهواء والاستنشاق وحساب %TBSA وعمق الحرق.",
+          "بدء سوائل الحروق وفق المعادلة ومعايرة المعدل على UOP (0.5 mL/kg/hr بالغين، 1.0 mL/kg/hr أطفال)."
+        ]
+      },
+
+      88: {
+        title: "صدمات ما بعد الرضوض والإنعاش الحجمي والوعائي (Post-Traumatic Shock & Resuscitation)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 88",
+        fundamentals: [
+          "التمييز بين الصدمة النزفية وصدمات أخرى قد تتزامن أو تحاكيها في مريض الرضوض مثل استرواح الصدر الضاغط، دكاك التامور، أو الصدمة العصبية (Neurogenic shock)."
+        ],
+        management: [
+          "السيطرة العاجلة على النزف وإعطاء منتجات الدم المتوازنة في النزف الرضحي، ودعم التروية بالأدوية الوعائية عند الاستطباب مع مراقبة اللاكتات والهيموغلوبين والغازات الدموية."
+        ],
+        redFlags: [
+          "تفسير هبوط الضغط مصحوباً ببطء القلب (Bradycardia) في إصابة الحبل الشوكي الرقبي/الصدري العلوي على أنه مجرد نزف دون الانتباه للصدمة العصبية أو الإصابات المرافقة."
+        ],
+        pearls: [
+          "التصوير فوق الصوتي السريع بجانب السرير (E-FAST) يسرّع كشف السوائل الحرة في البطن أو التامور أو غياب الانزلاق الجنبي في الطوارئ."
+        ],
+        qa: [
+          {
+            q: "س1: ما الفارق الديناميكي الكلاسيكي الذي يُلفت الانتباه لصدمة عصبية (Neurogenic shock)؟",
+            a: "وجود هبوط ضغط الدم مع بطء القلب (Bradycardia) غالباً نتيجة فقدان المقوى الودي في إصابات الحبل الشوكي العلوية."
+          },
+          {
+            q: "س2: ما هدف الإنعاش في الصدمة النزفية؟",
+            a: "إيقاف النزف سريعاً واستعادة التروية والأكسجة مع تجنب الثالوث القاتل."
+          }
+        ],
+        checklist: [
+          "إجراء E-FAST والبحث عن مصادر النزف الخفية (الصدر، البطن، الحوض، العظام الطويلة).",
+          "تفعيل بروتوكول نقل الدم الكتلي عند وجود نزف كبير غير متحكم به."
+        ]
+      },
+
+      112: {
+        title: "اضطرابات البوتاسيوم (Potassium Disorders — Hyperkalemia & Hypokalemia)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 112",
+        fundamentals: [
+          "اضطرابات البوتاسيوم تؤثر مباشرة على استقطاب غشاء الخلايا العضلية والقلبية ويمكن أن تسبب اضطرابات نظم قلبية مميتة أو ضعفاً عضلياً/شلالً."
+        ],
+        management: [
+          "في فرط البوتاسيوم الشديد أو المصحوب بتغيرات ECG: تثبيت غشاء عضلة القلب فوراً بالكالسيوم الوريدي، نقل البوتاسيوم إلى داخل الخلايا (الأنسولين + الجلوكوز عند الحاجة، والنيبولايزر بيتا-2، أو بيكربونات الصوديوم عند الاستطباب)، ثم إزالة البوتاسيوم من الجسم."
+        ],
+        redFlags: [
+          "تغيرات تخطيط القلب في فرط البوتاسيوم مثل موجات T المدببة/المتعاظمة، اتساع مركب QRS، تطاول PR، اختفاء P، أو نمط الموجة الجيبية (Sine wave) والرجفان البطيني/الانقباض."
+        ],
+        pearls: [
+          "إعطاء الكالسيوم الوريدي يحمي القلب خلال دقائق ولكنه لا يخفض مستوى البوتاسيوم في الدم؛ لذا يجب إتباعه بإجراءات التحويل والإخراج."
+        ],
+        qa: [
+          {
+            q: "س1: ما أول إجراء دوائي عند وجود تغيرات قلبية واضحة لفرط البوتاسيوم؟",
+            a: "إعطاء الكالسيوم الوريدي فوراً لتثبيت غشاء عضلة القلب."
+          },
+          {
+            q: "س2: لماذا يُعطى الجلوكوز غالباً مع الأنسولين في علاج فرط البوتاسيوم؟",
+            a: "للوقاية من حدوث نقص سكر الدم الناتج عن الأنسولين أثناء إدخال البوتاسيوم إلى الخلايا."
+          }
+        ],
+        checklist: [
+          "إجراء 12-lead ECG فوراً ووضع المريض على المراقبة القلبية المستمرة.",
+          "تطبيق تسلسل العلاج: تثبيت الغشاء ← إدخال البوتاسيوم للخلايا ← إطراح البوتاسيوم."
+        ]
+      },
+
+      113: {
+        title: "اضطرابات الصوديوم والأسمولية (Sodium and Osmolarity Disorders)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 113",
+        fundamentals: [
+          "أعراض اضطرابات الصوديوم تتركز في الجهاز العصبي المركزي نتيجة انتقال الماء بين الحيز داخل وخارج الخلايا وتغير حجم الدماغ."
+        ],
+        management: [
+          "تقييم الحالة الحجمية والأسمولية والمدة الزمنية (حاد <48 ساعة مقابل مزمن)، وتصحيح الصوديوم بحذر وتدرج مضبوط لتجنب الوذمة الدماغية أو متلازمة إزالة الميالين التناضحي (Osmotic demyelination)."
+        ],
+        redFlags: [
+          "نقص الصوديوم الحاد المصحوب بأعراض عصبية شديدة (تشنجات، غيبوبة، قيء شديد) أو التصحيح السريع المفرط لنقص الصوديوم المزمن."
+        ],
+        pearls: [
+          "دائماً احسب الصوديوم المصحح عند ارتفاع سكر الدم قبل الحكم على وجود نقص صوديوم حقيقي."
+        ],
+        qa: [
+          {
+            q: "س1: ما الخطر الرئيسي للتصحيح السريع المفرط لنقص الصوديوم المزمن؟",
+            a: "متلازمة إزالة الميالين التناضحي (Osmotic demyelination syndrome / CPM)."
+          },
+          {
+            q: "س2: ما أول خطوة قبل اختيار خطة تصحيح الصوديوم في الطوارئ؟",
+            a: "تحديد شدة الأعراض العصبية، الأسمولية، الحالة الحجمية، والمدة الزمنية (حاد أم مزمن)."
+          }
+        ],
+        checklist: [
+          "تقييم الأعراض العصبية والحالة الحجمية وقياس الجلوكوز والصوديوم والشوارد.",
+          "ضبط سرعة التصحيح بدقة ومتابعة صوديوم الدم بانتظام."
+        ]
+      },
+
+      138: {
+        title: "الحالة الصرعية والمضاعفات العصبية الحادة (Status Epilepticus & Acute Neurologic Emergencies)",
+        batch: "batch_61_140",
+        sourceRef: "rosens-em-chapters-61-140-v3.pdf • الفصل 138",
+        fundamentals: [
+          "التعامل المنهجي السريع مع النوبات المستمرة أو المتكررة دون استعادة الوعي الكامل بينها، مع التوازي الكامل مع جرعات الخط الأول والثاني الواردة في الملفات."
+        ],
+        management: [
+          "الخط الأول: لورازيبام 0.1 mg/kg IV (عادة 2–4 mg IV، قابلة للتكرار مرة واحدة)، ميدازولام 10 mg IM للبالغين، أو ديازيبام 5–10 mg IV.",
+          "الخط الثاني: ليفيتيراسيتام 60 mg/kg IV (بحد أقصى 4,500 mg)، فوسفينيتوين 20 mg PE/kg IV، فينيتوين 20 mg/kg IV، أو فالبروات 40 mg/kg IV."
+        ],
+        redFlags: [
+          "استمرار النشاط الصرعي دون تحسن بعد الجرعات البدئية، أو وجود علامات بؤرية/حمى/رض/تسمم تتطلب تدخلاً تشخيصياً وعلاجياً موازياً."
+        ],
+        pearls: [
+          "يتميز ليفيتيراسيتام بسهولة التحضير وقلة التفاعلات الدوائية مقارنة بالفينيتوين/فوسفينيتوين، مع مراعاة الحد الأقصى 4,500 mg."
+        ],
+        qa: [
+          {
+            q: "س1: ما الحد الأقصى لجرعة الليفيتيراسيتام الوريدية في الحالة الصرعية وفق الملفات؟",
+            a: "60 mg/kg IV بحد أقصى 4,500 mg."
+          },
+          {
+            q: "س2: ما جرعة الفوسفينيتوين والفينيتوين والفالبروات المذكورة؟",
+            a: "فوسفينيتوين 20 mg PE/kg IV، فينيتوين 20 mg/kg IV، وفالبروات 40 mg/kg IV."
+          }
+        ],
+        checklist: [
+          "إعطاء البنزوديازيبين فوراً دون إبطاء.",
+          "إعطاء دواء الخط الثاني بجرعة كاملة مناسبة للوزن وتجهيز خطة الخط الثالث عند الحاجة."
+        ]
+      },
+
+      151: {
+        title: "التخدير الإجرائي وتسكين الألم في الطوارئ (Procedural Sedation & Analgesia)",
+        batch: "batch_141_192",
+        sourceRef: "rosens-em-chapters-141-192-merged.pdf • الفصل 151",
+        fundamentals: [
+          "تقديم تسكين وتخدير آمن ومضبوط لإجراء التدخلات المؤلمة في الطوارئ (مثل رد الخلوع، خياطة الجروح المعقدة، أو تقويم النظم الكهربائي) مع مراقبة مستمرة للتهوية والأكسجة والدورة."
+        ],
+        management: [
+          "اختيار الدواء المناسب لطبيعة الإجراء وحالة المريض (مثل كيتامين، بروبوفول، إيتوميدات، أو مسكنات أفيونية كالفنتانيل) مع معايرة الجرعة وتحضير معدات مجرى الهواء والإنعاش."
+        ],
+        redFlags: [
+          "تثبيط التنفس، انقطاع النفس، انسداد مجرى الهواء العلوي، أو هبوط ضغط الدم أثناء أو بعد الإجراء."
+        ],
+        pearls: [
+          "المراقبة المستمرة بتشبع الأكسجين (SpO2) وتخطيط القلب وضغط الدم وEtCO2 ترفع الأمان بشكل كبير خلال التسكين الإجرائي."
+        ],
+        qa: [
+          {
+            q: "س1: ما أهم المتطلبات قبل البدء بالتسكين الإجرائي في الطوارئ؟",
+            a: "موافقة/تقييم المريض، خط وريدي سالك، أجهزة المراقبة، وتوفر الأكسجين والشفط ومعدات دعم مجرى الهواء والإنعاش."
+          },
+          {
+            q: "س2: ما أبرز المضاعفات التي يجب مراقبتها أثناء التسكين الإجرائي؟",
+            a: "نقص الأكسجة/تثبيط التنفس، هبوط الضغط، واضطرابات النظم أو الغثيان والقيء."
+          }
+        ],
+        checklist: [
+          "تجهيز الأكسجين، الشفط، كيس التهوية، ومضادات/رافعات الدعم قبل إعطاء الجرعة.",
+          "مراقبة المريض حتى استعادة اليقظة والثبات التام للعلامات الحيوية."
+        ]
+      },
+
+      160: {
+        title: "التخدير الموضعي وإحصار الأعصاب في الطوارئ (Local Anesthetics & Nerve Blocks)",
+        batch: "batch_141_192",
+        sourceRef: "rosens-em-chapters-141-192-merged.pdf • الفصل 160",
+        fundamentals: [
+          "استخدام المخدرات الموضعية بأمان لإصلاح الجروح والإجراءات الصغرى وحصار الأعصاب الطرفية مع الالتزام بالحدود القصوى للجرعة لتجنب السمية الجهازية."
+        ],
+        management: [
+          "الجرعات القصوى المرجعية المذكورة في الملفات: ليدوكائين (Lidocaine) حوالي ~4.5 mg/kg بدون أدرينالين و~7 mg/kg مع أدرينالين، وبوبيفاكائين (Bupivacaine) حوالي ~2.5–3 mg/kg.",
+          "تعديل الليدوكائين ببيكربونات الصوديوم (Buffered lidocaine) لتقليل ألم الحقن بنسبة تقارب ~1 mL من بيكربونات الصوديوم 8.4% لكل 9 mL من الليدوكائين."
+        ],
+        redFlags: [
+          "السمية الجهازية للمخدرات الموضعية (LAST): طعم معدني، طنين، تنميل حول الفم، هياج/تشنجات، أو اضطرابات نظم قلبية وتوقف قلب يتطلب رعاية إنعاش فورية ومستحلب الدهون (Lipid emulsion) عند الاستطباب."
+        ],
+        pearls: [
+          "الشفط قبل الحقن (Aspiration) وتجنب الحقن داخل الأوعية الدموية وحساب الجرعة الكلية بدقة يمنع معظم حالات السمية."
+        ],
+        qa: [
+          {
+            q: "س1: ما الجرعة القصوى التقريبية لليدوكائين العادي ومع الأدرينالين وللبوبيفاكائين في الملفات؟",
+            a: "ليدوكائين ~4.5 mg/kg بدون أدرينالين و~7 mg/kg مع أدرينالين، وبوبيفاكائين ~2.5–3 mg/kg."
+          },
+          {
+            q: "س2: ما نسبة تحضير الليدوكائين المعدَّل بالبيكربونات المذكورة؟",
+            a: "حوالي 1 mL من بيكربونات الصوديوم 8.4% لكل 9 mL من الليدوكائين."
+          }
+        ],
+        checklist: [
+          "حساب الجرعة القصوى بالكجم قبل الحقن والشفط المتكرر أثناء الحقن.",
+          "مراقبة علامات السمية الجهازية (LAST) وتجهيز العلاج الداعم والإنعاش."
+        ]
+      },
+
+      175: {
+        title: "المقاربة الكمية والسريرية لاضطرابات الحموضة والقلوية (Acid-Base Disorders)",
+        batch: "batch_141_192",
+        sourceRef: "rosens-em-chapters-141-192-merged.pdf • الفصل 175",
+        fundamentals: [
+          "تحليل غازات الدم (ABG/VBG) والشوارد لتحديد الاضطراب الأساسي (حماض/قلاء تنفسي أو استقلابي) ومدى التعويض الفسيولوجي."
+        ],
+        management: [
+          "حساب الفجوة الأنيونية (Anion Gap): Na - (Cl + HCO3)، وتطبيق معادلة وينتر (Winter's Formula) لتقدير PaCO2 المتوقع في الحماض الاستقلابي: Expected PaCO2 = 1.5 × HCO3 + 8 ± 2.",
+          "علاج الاضطراب الأساسي والسبب الكامن بدلاً من الاكتفاء بتصحيح رقم معزول."
+        ],
+        redFlags: [
+          "عدم حدوث التعويض المتوقع وفق معادلة وينتر الذي قد يشير إلى اضطراب مختلط (تنفسي مرافق)، أو وجود حماض استقلابي بفجوة أنيونية مرتفعة ناتج عن سموم خطيرة (كحول سامة، ساليسيلات، ميتفورمين/لاكتات)."
+        ],
+        pearls: [
+          "دائماً قارن القصة السريرية والشوارد واللاكتات مع نتائج غازات الدم لتفسير الاضطرابات المركبة بدقة."
+        ],
+        qa: [
+          {
+            q: "س1: اكتب معادلة الفجوة الأنيونية (Anion Gap) ومعادلة وينتر (Winter's Formula) كما وردت في الملفات.",
+            a: "الفجوة الأنيونية = Na - (Cl + HCO3)، ومعادلة وينتر: Expected PaCO2 = 1.5 × HCO3 + 8 ± 2."
+          },
+          {
+            q: "س2: ماذا يعني اختلاف PaCO2 المقاس كثيراً عن ناتج معادلة وينتر في حماض استقلابي؟",
+            a: "وجود اضطراب تنفسي مرافق (حماض تنفسي إذا كان أعلى أو قلاء تنفسي إذا كان أقل)."
+          }
+        ],
+        checklist: [
+          "تحديد pH، PaCO2/PVCO2، و HCO3 وحساب الفجوة الأنيونية.",
+          "تطبيق معادلة وينتر في الحماض الاستقلابي والبحث عن السبب الكامن."
+        ]
+      },
+
+      176: {
+        title: "الطب المبني على البراهين وتفسير الدراسات في الطوارئ (Evidence-Based Emergency Medicine)",
+        batch: "batch_141_192",
+        sourceRef: "rosens-em-chapters-141-192-merged.pdf • الفصل 176",
+        fundamentals: [
+          "تقييم القوة السريرية الحقيقية للتدخلات الطبية في قسم الطوارئ من خلال مقاييس الأثر السريري مثل الفارق المطلق للمخاطر (ARR) والعدد اللازم للعلاج (NNT)."
+        ],
+        management: [
+          "حساب العدد اللازم للعلاج (Number Needed to Treat - NNT) وفق العلاقة: NNT = 1 / ARR (حيث ARR هو الفرق المطلق بين نسبة الحدث في مجموعة الضبط ومجموعة التدخل)."
+        ],
+        redFlags: [
+          "الاعتماد على الفارق النسبي (Relative Risk Reduction) وحده دون النظر إلى الخطر المطلق وNNT وحجم العينة ونقاط النهاية السريرية."
+        ],
+        pearls: [
+          "كلما صغر قيمة NNT (مع دلالة إحصائية ونقطة نهاية سريرية مهمة)، احتجت إلى عدد أقل من المرضى لتحقيق فائدة إضافية واحدة."
+        ],
+        qa: [
+          {
+            q: "س1: ما معادلة العدد اللازم للعلاج (NNT) المذكورة في الملفات؟",
+            a: "NNT = 1 / ARR (حيث ARR هو الفرق المطلق في نسبة النتائج بين المجموعتين)."
+          },
+          {
+            q: "س2: لماذا يُعد NNT مفيداً في ممارسة طب الطوارئ؟",
+            a: "لأنه يعبر عن الجهد السريري اللازم لتحقيق نتيجة إيجابية واحدة لدى المرضى."
+          }
+        ],
+        checklist: [
+          "استخراج نسب النتائج في مجموعتي الضبط والتدخل وحساب ARR ثم NNT.",
+          "مراجعة مدى ملاءمة نتائج الدراسة لمريض الطوارئ الفعلي."
+        ]
+      }
+    };
+
+    /**
+     * Additional reference topics indexed from the attached PDFs so the AI Assistant
+     * and search can answer exact questions on Acetaminophen toxicity, Hyperkalemia,
+     * DKA, Airway/RSI, Sepsis, etc., with exact source citations.
+     */
+    const ATTACHED_TOPIC_REFERENCES = [
+      {
+        id: "acetaminophen",
+        keywords: ["أسيتامينوفين", "باراسيتامول", "acetaminophen", "apap", "nac", "n-acetylcysteine", "تسمم", "كبد"],
+        chapterNum: 120,
+        tabNum: 12,
+        source: "rosens-em-chapters-61-140-v3.pdf • الفصول السمية / الفصول 61–140",
+        title: "التسمم بالأسيتامينوفين (Acetaminophen Toxicity)",
+        summary: "يُعد التسمم بالأسيتامينوفين من أهم أسباب الفشل الكبدي الحاد الدوائي؛ يعتمد التقييم على جرعة الابتلاع، التوقيت، ومستوى الأسيتامينوفين في البلازما مقارنة بمنحنى Rumack-Matthew عند توفر توقيت معروف، مع البدء المبكر بـ N-acetylcysteine (NAC) عند وجود خطورة أو تأخر التوقيت أو وجود أعراض كبدية/اضطراب إنزيمات الكبد."
+      },
+      {
+        id: "hyperkalemia_ref",
+        keywords: ["بوتاسيوم", "فرط البوتاسيوم", "hyperkalemia", "k+", "تخطيط", "ecg", "كالسيوم", "أنسولين"],
+        chapterNum: 112,
+        tabNum: 12,
+        source: "rosens-em-chapters-61-140-v3.pdf • الفصل 112",
+        title: "فرط البوتاسيوم وإدارة الطوارئ (Hyperkalemia)",
+        summary: "في الفصل 112: يُعالج فرط البوتاسيوم الحاد أو المصحوب بتغيرات ECG عبر إعطاء الكالسيوم الوريدي لحماية غشاء عضلة القلب، يليه إدخال البوتاسيوم للخلايا (الأنسولين مع الجلوكوز عند اللزوم، النيبولايزر بيتا-2، أو بيكربونات الصوديوم عند الاستطباب) ثم إطراح البوتاسيوم."
+      },
+      {
+        id: "dka_ref",
+        keywords: ["سكري", "كيتوني", "dka", "hhs", "أنسولين", "أسمولية", "فجوة أنيونية", "صوديوم مصحح"],
+        chapterNum: 68,
+        tabNum: 7,
+        source: "rosens-em-chapters-61-140-v3.pdf • الفصل 68",
+        title: "الحماض الكيتوني السكري (DKA) وفرط الأسمولية (HHS)",
+        summary: "في الفصل 68: يعتمد العلاج على تعويض السوائل، تقييم البوتاسيوم قبل الأنسولين، تسريب الأنسولين المنتظم بجرعة ~0.1 units/kg/hr (ضمن نطاق 0.1–0.14 units/kg/hr)، حساب الصوديوم المصحح [Na + 0.016 × (Glucose - 100)]، وإضافة الدكستروز عند هبوط الجلوكوز إلى ~200–250 mg/dL في DKA."
+      },
+      {
+        id: "seizure_ref",
+        keywords: ["صرع", "تشنج", "نوبة", "status epilepticus", "لورازيبام", "ميدازولام", "ليفيتيراسيتام", "فوسفينيتوين", "فالبروات"],
+        chapterNum: 61,
+        tabNum: 7,
+        source: "rosens-em-chapters-61-140-v3.pdf • الفصل 61 (والفصل 138)",
+        title: "الحالة الصرعية (Status Epilepticus)",
+        summary: "في الفصول 61 و138: الخط الأول يشمل لورازيبام 0.1 mg/kg IV (عادة 2–4 mg IV قابلة للتكرار مرة واحدة)، ميدازولام 10 mg IM للبالغين، أو ديازيبام 5–10 mg IV. الخط الثاني يشمل ليفيتيراسيتام 60 mg/kg IV (حتى 4,500 mg)، فوسفينيتوين 20 mg PE/kg IV، فينيتوين 20 mg/kg IV، أو فالبروات 40 mg/kg IV."
+      },
+      {
+        id: "airway_ref",
+        keywords: ["مجرى الهواء", "تنبيب", "rsi", "إيتوميدات", "كيتامين", "بروبوفول", "سكسينيل", "روكورونيوم", "سوجاماديكس", "تهوية", "ibw"],
+        chapterNum: 1,
+        tabNum: 1,
+        source: "rosens-em-chapters-1-60-compact.pdf • الفصول 1 و2",
+        title: "مجرى الهواء، التنبيب السريع (RSI)، والتهوية الميكانيكية",
+        summary: "في الفصلين 1 و2: جرعات التحريض والإرخاء في RSI تشمل إيتوميدات 0.3 mg/kg IV، كيتامين 1.5–2 mg/kg IV (0.5–1 mg/kg في الصدمة)، بروبوفول 1.5–2 mg/kg IV، سكسينيل كولين 1.5 mg/kg IV (2 mg/kg رضع)، روكورونيوم 1.0–1.2 mg/kg IV، وسوجاماديكس 16 mg/kg IV للإنقاذ عند توفره. وحجم المد المبدئي 6–8 mL/kg IBW (و6 mL/kg IBW في ARDS)."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 19-TAB × 10-CHAPTER ARCHITECTURE (190 CHAPTERS TOTAL)
+     * =========================================================================
+     */
+    const TAB_DEFINITIONS = [
+      { tab: 1, start: 1, end: 10, batch: "batch_1_60", title: "الإنعاش، مجرى الهواء، والرضوض الأولية", desc: "الفصول 1–10 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 2, start: 11, end: 20, batch: "batch_1_60", title: "الصدمة، السوائل، والإجراءات الإنعاشية المبكرة", desc: "الفصول 11–20 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 3, start: 21, end: 30, batch: "batch_1_60", title: "الإصابات الرضحية الخاصة والتقييم التشخيصي", desc: "الفصول 21–30 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 4, start: 31, end: 40, batch: "batch_1_60", title: "الرضوض الجهازية والأطراف والعمود الفقري", desc: "الفصول 31–40 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 5, start: 41, end: 50, batch: "batch_1_60", title: "الحالات البيئية والرضوض المتقدمة", desc: "الفصول 41–50 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 6, start: 51, end: 60, batch: "batch_1_60", title: "ختام القسم الأول من المرجع (الفصول 51–60)", desc: "الفصول 51–60 ضمن نطاق ملف rosens-em-chapters-1-60-compact.pdf" },
+      { tab: 7, start: 61, end: 70, batch: "batch_61_140", title: "النوبات والصرع، الحساسية/التأق، والغدد الصماء", desc: "الفصول 61–70 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 8, start: 71, end: 80, batch: "batch_61_140", title: "الإنتان، العدوى العصبية، الجروح، والكزاز", desc: "الفصول 71–80 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 9, start: 81, end: 90, batch: "batch_61_140", title: "الحروق، الصدمات ما بعد الرضوض، والطوارئ الجهازية", desc: "الفصول 81–90 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 10, start: 91, end: 100, batch: "batch_61_140", title: "الاضطرابات الباطنية والجراحية الحادة (الفصول 91–100)", desc: "الفصول 91–100 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 11, start: 101, end: 110, batch: "batch_61_140", title: "الأجهزة الحيوية والتخصصات الدقيقة (الفصول 101–110)", desc: "الفصول 101–110 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 12, start: 111, end: 120, batch: "batch_61_140", title: "اضطرابات البوتاسيوم والصوديوم والتوازن الداخلي", desc: "الفصول 111–120 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 13, start: 121, end: 130, batch: "batch_61_140", title: "السموم، الدوائيات، والاضطرابات الاستقلابية (121–130)", desc: "الفصول 121–130 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 14, start: 131, end: 140, batch: "batch_61_140", title: "الحالة الصرعية والطوارئ العصبية (الفصول 131–140)", desc: "الفصول 131–140 ضمن ملف rosens-em-chapters-61-140-v3.pdf" },
+      { tab: 15, start: 141, end: 150, batch: "batch_141_192", title: "بداية القسم المتقدم والإجراءات (الفصول 141–150)", desc: "الفصول 141–150 ضمن ملف rosens-em-chapters-141-192-merged.pdf" },
+      { tab: 16, start: 151, end: 160, batch: "batch_141_192", title: "التسكين الإجرائي والتخدير الموضعي (الفصول 151–160)", desc: "الفصول 151–160 ضمن ملف rosens-em-chapters-141-192-merged.pdf" },
+      { tab: 17, start: 161, end: 170, batch: "batch_141_192", title: "التقنيات السريرية وتدبير الطوارئ (الفصول 161–170)", desc: "الفصول 161–170 ضمن ملف rosens-em-chapters-141-192-merged.pdf" },
+      { tab: 18, start: 171, end: 180, batch: "batch_141_192", title: "الحموضة-القلوية والبراهين الطبية (الفصول 171–180)", desc: "الفصول 171–180 ضمن ملف rosens-em-chapters-141-192-merged.pdf" },
+      { tab: 19, start: 181, end: 190, batch: "batch_141_192", title: "الختام السريري والتخصصي (الفصول 181–190)", desc: "الفصول 181–190 ضمن ملف rosens-em-chapters-141-192-merged.pdf" }
+    ];
+
+    function getBatchLabel(batchKey) {
+      if (batchKey === "batch_1_60") return "rosens-em-chapters-1-60-compact.pdf";
+      if (batchKey === "batch_61_140") return "rosens-em-chapters-61-140-v3.pdf";
+      return "rosens-em-chapters-141-192-merged.pdf";
+    }
+
+    function buildAll190Chapters() {
+      const list = [];
+      for (let ch = 1; ch <= 190; ch++) {
+        const tabNum = Math.ceil(ch / 10);
+        const tabDef = TAB_DEFINITIONS[tabNum - 1];
+        const detail = CHAPTER_DETAILS[ch];
+
+        if (detail) {
+          list.push({
+            num: ch,
+            tabNum,
+            batch: detail.batch,
+            hasFullNotes: true,
+            title: detail.title,
+            sourceRef: detail.sourceRef,
+            fundamentals: detail.fundamentals,
+            management: detail.management,
+            redFlags: detail.redFlags,
+            pearls: detail.pearls,
+            qa: detail.qa,
+            checklist: detail.checklist
+          });
+        } else {
+          // Sequential slot for chapters 1-190 whose full text was not printed in the excerpted pages
+          list.push({
+            num: ch,
+            tabNum,
+            batch: tabDef.batch,
+            hasFullNotes: false,
+            title: `الفصل ${ch} — ضمن التبويب ${tabNum} (${tabDef.title})`,
+            sourceRef: `${getBatchLabel(tabDef.batch)} • الفصل ${ch} (نطاق التبويب ${tabNum})`,
+            fundamentals: [
+              `الفصل ${ch} مدرج ضمن التبويب ${tabNum} (${tabDef.title}) في ملف ${getBatchLabel(tabDef.batch)}.`,
+              "لم يتضمن المقتطف النصي المطبوع من الملفات المرفقة نصاً تفصيلياً كاملاً لهذا الفصل تحديداً؛ يُرجى الرجوع إلى الصفحات الكاملة للملف أو إضافة ملاحظاتك الدراسية الخاصة أدناه دون افتراض أي معلومات غير موثقة."
+            ],
+            management: [
+              "يمكنك تدوين ملخص الإدارة التشخيصية والعلاجية لهذا الفصل في خانة «ملاحظاتي الدراسية» وحفظه محلياً على جهازك."
+            ],
+            redFlags: [
+              "تحقق دائماً من البروتوكولات السريرية المعتمدة في قسم الطوارئ وراجع النص الكامل للفصل عند الحاجة السريرية."
+            ],
+            pearls: [
+              "استخدم حقل الملاحظات الشخصية أسفل البطاقة لحفظ النقاط التي تراجعها من محاضراتك أو ملفاتك المرجعية."
+            ],
+            qa: [
+              {
+                q: `س1: ما السياق المرجعي للفصل ${ch} في التطبيق؟`,
+                a: `يقع الفصل ${ch} في التبويب ${tabNum} ضمن نطاق الملف ${getBatchLabel(tabDef.batch)}.`
+              }
+            ],
+            checklist: [
+              `تحديد الفصل ${ch} في خطة المراجعة ضمن التبويب ${tabNum}.`,
+              "إضافة الملاحظات الشخصية أو طرح سؤال في مساعد الذكاء الاصطناعي للبحث في بقية محتوى الملفات."
+            ]
+          });
+        }
+      }
+      return list;
+    }
+
+    const ALL_CHAPTERS = buildAll190Chapters();
+
+    /**
+     * =========================================================================
+     * 3. PERSISTENT STATE (localStorage)
+     * =========================================================================
+     */
+    const STORAGE_KEY = "rosens_em_10th_pwa_state_v1";
+
+    const defaultState = {
+      activeTab: 1,
+      studied: [],
+      bookmarks: [],
+      notes: {},
+      showAnswers: true,
+      filterMode: "all", // 'all' | 'bookmarked' | 'studied'
+      batchFilter: "all",
+      searchQuery: "",
+      calc: {
+        weight: 70,
+        sex: "male",
+        height: 175,
+        tbsa: 25,
+        category: "seizure",
+        abNa: 136,
+        abCl: 100,
+        abHco3: 14,
+        abGlu: 450,
+        abCer: 15,
+        abEer: 10
+      },
+      geminiApiKey: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          studied: Array.isArray(parsed.studied) ? parsed.studied : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+          calc: { ...defaultState.calc, ...(parsed.calc || {}) }
+        };
+      } catch (err) {
+        console.warn("Failed to load state from localStorage:", err);
+        return structuredClone(defaultState);
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn("Failed to save state to localStorage:", err);
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const colorMap = {
+        info: "bg-slatepanel text-slate-100 border-gold/40",
+        success: "bg-emerald-950/95 text-emerald-200 border-emerald-500/50",
+        warning: "bg-amber-950/95 text-amber-200 border-amber-500/50"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold shadow-xl transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * =========================================================================
+     * 4. RENDERING 19 TABS & 10 SEQUENTIAL CHAPTERS PER TAB
+     * =========================================================================
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderTabsBar() {
+      const tabsBar = document.getElementById("tabs-bar");
+      if (!tabsBar) return;
+
+      tabsBar.innerHTML = TAB_DEFINITIONS.map((t) => {
+        const isActive = appState.activeTab === t.tab;
+        const tabChs = Array.from({ length: 10 }, (_, idx) => t.start + idx);
+        const doneInTab = tabChs.filter((n) => appState.studied.includes(n)).length;
+
+        return `
+          <button
+            type="button"
+            data-tab="${t.tab}"
+            class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl border text-right transition flex flex-col gap-0.5 min-w-[116px] ${
+              isActive
+                ? "bg-gradient-to-b from-gold/25 to-slatepanel text-goldlight border-gold shadow-goldglow"
+                : "bg-charcoal hover:bg-slatepanel text-slate-300 border-slate-800"
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="font-display font-extrabold text-xs">التبويب ${t.tab}</span>
+              <span class="text-[11px] font-bold tabular-nums ${doneInTab === 10 ? "text-emerald-400" : "text-slate-400"}">
+                ${doneInTab}/10
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400 tabular-nums">الفصول ${t.start}–${t.end}</span>
+          </button>
+        `;
+      }).join("");
+
+      tabsBar.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tabNum = Number(btn.dataset.tab);
+          appState.activeTab = tabNum;
+          saveState();
+          renderAll();
+          document.getElementById("tab-overview-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
+
+    function getFilteredChaptersForActiveTab() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      const tabChapters = ALL_CHAPTERS.filter((c) => c.tabNum === appState.activeTab);
+
+      // If user searches or filters by batch/studied/bookmarked, search across all 190 chapters
+      // while keeping results cleanly grouped or showing matching chapters clearly.
+      const hasGlobalFilter = Boolean(q) || appState.batchFilter !== "all" || appState.filterMode !== "all";
+      const pool = hasGlobalFilter ? ALL_CHAPTERS : tabChapters;
+
+      return pool.filter((ch) => {
+        if (appState.filterMode === "bookmarked" && !appState.bookmarks.includes(ch.num)) {
+          return false;
+        }
+        if (appState.filterMode === "studied" && !appState.studied.includes(ch.num)) {
+          return false;
+        }
+        if (appState.batchFilter === "detailed" && !ch.hasFullNotes) {
+          return false;
+        }
+        if (["batch_1_60", "batch_61_140", "batch_141_192"].includes(appState.batchFilter) && ch.batch !== appState.batchFilter) {
+          return false;
+        }
+        if (q) {
+          const userNote = (appState.notes[ch.num] || "").toLowerCase();
+          const haystack = [
+            `الفصل ${ch.num}`,
+            `chapter ${ch.num}`,
+            String(ch.num),
+            ch.title,
+            ch.sourceRef,
+            ...ch.fundamentals,
+            ...ch.management,
+            ...ch.redFlags,
+            ...ch.pearls,
+            ...ch.qa.flatMap((item) => [item.q, item.a]),
+            ...ch.checklist,
+            userNote
+          ].join(" ").toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderTabOverview() {
+      const tabDef = TAB_DEFINITIONS[appState.activeTab - 1] || TAB_DEFINITIONS[0];
+      const tabChs = Array.from({ length: 10 }, (_, idx) => tabDef.start + idx);
+      const doneCount = tabChs.filter((n) => appState.studied.includes(n)).length;
+
+      document.getElementById("current-tab-range-badge").textContent = `التبويب ${tabDef.tab}: الفصول ${tabDef.start} – ${tabDef.end}`;
+      document.getElementById("tab-badge").textContent = `التبويب ${tabDef.tab}`;
+      document.getElementById("tab-chapters-span").textContent = `الفصل ${tabDef.start} إلى الفصل ${tabDef.end}`;
+      document.getElementById("tab-completion-badge").textContent = `منجز ${doneCount} / 10`;
+      document.getElementById("tab-title").textContent = `التبويب ${tabDef.tab}: ${tabDef.title} (${tabDef.start}–${tabDef.end})`;
+      document.getElementById("tab-subtitle").textContent = tabDef.desc;
+    }
+
+    function renderChaptersGrid(forceOpen = false) {
+      const grid = document.getElementById("chapters-grid");
+      if (!grid) return;
+
+      const chapters = getFilteredChaptersForActiveTab();
+      const q = appState.searchQuery.trim();
+      const hasGlobalFilter = Boolean(q) || appState.batchFilter !== "all" || appState.filterMode !== "all";
+
+      // Active filter summary banner
+      const filterBanner = document.getElementById("active-filter-banner");
+      const filterText = document.getElementById("filter-summary-text");
+      if (hasGlobalFilter) {
+        filterBanner.classList.remove("hidden");
+        const modeLabel =
+          appState.filterMode === "bookmarked" ? "المحفوظة ⭐" :
+          appState.filterMode === "studied" ? "المنجزة ✅" : "الكل";
+        filterText.textContent = `عرض ${chapters.length} فصلاً مطابقاً (الفلتر: ${modeLabel}${q ? ` • البحث: "${q}"` : ""})`;
+      } else {
+        filterBanner.classList.add("hidden");
+      }
+
+      if (chapters.length === 0) {
+        grid.innerHTML = `
+          <div class="bg-charcoal border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <p class="text-2xl">🔎</p>
+            <p class="font-display font-bold text-base text-slate-200">لا توجد فصول مطابقة لمعايير البحث أو الفلترة الحالية</p>
+            <p class="text-xs text-slate-400">جرّب مسح عبارة البحث أو إعادة ضبط الفلاتر لعرض الفصول العشرة المتسلسلة في التبويب الحالي.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = chapters.map((ch) => {
+        const isStudied = appState.studied.includes(ch.num);
+        const isBookmarked = appState.bookmarks.includes(ch.num);
+        const savedNote = appState.notes[ch.num] || "";
+        const openAttr = (forceOpen || ch.hasFullNotes || Boolean(q)) ? "open" : "";
+
+        return `
+          <article id="chapter-card-${ch.num}" class="bg-charcoal border ${isStudied ? "border-emerald-500/35" : "border-slate-800/90"} hover:border-gold/40 rounded-2xl overflow-hidden shadow-card transition">
+            <!-- Chapter Card Header -->
+            <div class="p-4 sm:p-5 bg-gradient-to-l from-slatepanel/90 to-charcoal border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-lg bg-gold/15 text-goldlight border border-gold/30 font-display font-extrabold text-xs tabular-nums">
+                    الفصل ${ch.num}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian text-slate-300 border border-slate-700/80 text-[11px] font-bold tabular-nums">
+                    التبويب ${ch.tabNum}
+                  </span>
+                  ${
+                    ch.hasFullNotes
+                      ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">ملاحظات سريرية كاملة</span>`
+                      : `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">فصل متسلسل • نطاق الملف</span>`
+                  }
+                </div>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-white">
+                  ${escapeHtml(ch.title)}
+                </h4>
+                <p class="text-xs text-slate-400">
+                  المصدر: <span class="text-slate-300">${escapeHtml(ch.sourceRef)}</span>
+                </p>
+              </div>
+
+              <!-- Action Controls: Bookmarked, Studied, Ask AI -->
+              <div class="flex items-center gap-2 flex-wrap shrink-0 no-print">
+                <button
+                  type="button"
+                  data-bookmark="${ch.num}"
+                  class="bookmark-btn px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1 ${
+                    isBookmarked
+                      ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                      : "bg-obsidian hover:bg-slateelev text-slate-300 border-slate-700"
+                  }"
+                >
+                  <span>${isBookmarked ? "⭐ محفوظ" : "☆ حفظ"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-studied="${ch.num}"
+                  class="studied-btn px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1 ${
+                    isStudied
+                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                      : "bg-obsidian hover:bg-slateelev text-slate-300 border-slate-700"
+                  }"
+                >
+                  <span>${isStudied ? "✅ تمت المذاكرة" : "☐ تعليم كمنجز"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-ask-chapter="${ch.num}"
+                  class="ask-ch-btn px-3 py-1.5 rounded-xl bg-gold/15 hover:bg-gold/25 text-goldlight border border-gold/30 text-xs font-bold transition"
+                >
+                  🤖 اسأل عن الفصل ${ch.num}
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Structured Study Sections -->
+            <details class="chapter-details group" ${openAttr}>
+              <summary class="px-4 sm:px-5 py-2.5 bg-obsidian/60 hover:bg-obsidian cursor-pointer flex items-center justify-between text-xs font-bold text-slate-300 select-none">
+                <span>عرض / إخفاء الأقسام الدراسية الأربعة (المعرفة الأساسية • التشخيص والعلاج • التحذيرات واللآلئ • المراجعة وقائمة المناوبة)</span>
+                <span class="text-gold transition-transform group-open:rotate-180">▼</span>
+              </summary>
+
+              <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+                <!-- Section 1: المعرفة الأساسية والأهداف -->
+                <div class="bg-obsidian/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                  <h5 class="font-display font-bold text-sm text-goldlight flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gold"></span>
+                    <span>المعرفة الأساسية والأهداف</span>
+                  </h5>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed list-disc pr-4">
+                    ${ch.fundamentals.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+                  </ul>
+                </div>
+
+                <!-- Section 2: التشخيص والإدارة العلاجية -->
+                <div class="bg-obsidian/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                  <h5 class="font-display font-bold text-sm text-sky-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    <span>التشخيص والإدارة العلاجية</span>
+                  </h5>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed list-disc pr-4">
+                    ${ch.management.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+                  </ul>
+                </div>
+
+                <!-- Section 3: التحذيرات واللآلئ السريرية -->
+                <div class="bg-obsidian/90 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div class="bg-rose-950/35 border border-rose-500/35 rounded-xl p-3 space-y-1.5">
+                    <h5 class="font-display font-bold text-xs sm:text-sm text-rose-300 flex items-center gap-1.5">
+                      <span>🚩</span>
+                      <span>التحذيرات والمزالق الحرجة (Red Flags)</span>
+                    </h5>
+                    <ul class="space-y-1.5 text-xs text-rose-100/90 leading-relaxed list-disc pr-4">
+                      ${ch.redFlags.map((rf) => `<li>${escapeHtml(rf)}</li>`).join("")}
+                    </ul>
+                  </div>
+
+                  <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-3 space-y-1.5">
+                    <h5 class="font-display font-bold text-xs sm:text-sm text-emerald-300 flex items-center gap-1.5">
+                      <span>💎</span>
+                      <span>لآلئ سريرية ومفاتيح تذكر (Clinical Pearls)</span>
+                    </h5>
+                    <ul class="space-y-1.5 text-xs text-emerald-100/90 leading-relaxed list-disc pr-4">
+                      ${ch.pearls.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Section 4: أسئلة المراجعة وقائمة المناوبة -->
+                <div class="bg-obsidian/90 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div class="space-y-2">
+                    <h5 class="font-display font-bold text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
+                      <span>❓</span>
+                      <span>أسئلة المراجعة والاختبار الذاتي (Q&A)</span>
+                    </h5>
+                    ${ch.qa.map((item) => `
+                      <div class="bg-charcoal border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+                        <p class="font-bold text-slate-100">${escapeHtml(item.q)}</p>
+                        <p class="qa-answer-text ${appState.showAnswers ? "text-emerald-300" : "hidden text-emerald-300"}">
+                          ${escapeHtml(item.a)}
+                        </p>
+                        ${!appState.showAnswers ? `<p class="text-slate-500 italic">الإجابة مخفية لوضع الاختبار الذاتي — فعّل «إظهار/إخفاء إجابات الأسئلة» لعرضها.</p>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+
+                  <div class="bg-teal-950/25 border border-teal-500/30 rounded-xl p-3 space-y-1.5">
+                    <h5 class="font-display font-bold text-xs sm:text-sm text-teal-300 flex items-center gap-1.5">
+                      <span>📋</span>
+                      <span>قائمة المراجعة السريعة وقت المناوبة (On-Call Checklist)</span>
+                    </h5>
+                    <ul class="space-y-1 text-xs text-teal-100/90 leading-relaxed list-disc pr-4">
+                      ${ch.checklist.map((ck) => `<li>${escapeHtml(ck)}</li>`).join("")}
+                    </ul>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Personal Notes Box per Chapter -->
+              <div class="px-4 sm:px-5 pb-4 sm:pb-5">
+                <div class="bg-charcoal/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="note-textarea-${ch.num}" class="text-xs font-bold text-goldlight">
+                      📝 ملاحظاتي الشخصية للفصل ${ch.num} (تُحفظ تلقائياً)
+                    </label>
+                    <span id="note-saved-indicator-${ch.num}" class="text-[11px] text-slate-500">
+                      ${savedNote ? "محفوظة محلياً ✓" : "غير مضافة"}
+                    </span>
+                  </div>
+                  <textarea
+                    id="note-textarea-${ch.num}"
+                    data-note-ch="${ch.num}"
+                    rows="2"
+                    placeholder="اكتب ملاحظاتك، حالات المناوبة، أو نقاط المراجعة الخاصة بالفصل ${ch.num}..."
+                    class="chapter-note-input w-full bg-obsidian border border-slate-700/80 focus:border-gold rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none"
+                  >${escapeHtml(savedNote)}</textarea>
+                </div>
+              </div>
+            </details>
+          </article>
+        `;
+      }).join("");
+
+      // Bind bookmark buttons
+      grid.querySelectorAll(".bookmark-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.bookmark);
+          const idx = appState.bookmarks.indexOf(num);
+          if (idx >= 0) {
+            appState.bookmarks.splice(idx, 1);
+            showToast(`تمت إزالة الفصل ${num} من المحفوظات`, "info");
+          } else {
+            appState.bookmarks.push(num);
+            showToast(`تم حفظ الفصل ${num} في المفضلة ⭐`, "success");
+          }
+          saveState();
+          renderProgressHeader();
+          renderChaptersGrid(forceOpen);
+        });
+      });
+
+      // Bind studied buttons
+      grid.querySelectorAll(".studied-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.studied);
+          const idx = appState.studied.indexOf(num);
+          if (idx >= 0) {
+            appState.studied.splice(idx, 1);
+            showToast(`تم إلغاء تعليم الفصل ${num} كمنجز`, "info");
+          } else {
+            appState.studied.push(num);
+            showToast(`تم تعليم الفصل ${num} كمنجز ✅`, "success");
+          }
+          saveState();
+          renderTabsBar();
+          renderTabOverview();
+          renderProgressHeader();
+          renderChaptersGrid(forceOpen);
+        });
+      });
+
+      // Bind "Ask AI about chapter" buttons
+      grid.querySelectorAll(".ask-ch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.askChapter);
+          openAiModalWithPrompt(`اشرح لي ملخص الفصل ${num} من الملفات المرفقة مع التحذيرات والجرعات والأسئلة إن وجدت.`);
+        });
+      });
+
+      // Bind note textareas
+      grid.querySelectorAll(".chapter-note-input").forEach((ta) => {
+        ta.addEventListener("input", () => {
+          const num = Number(ta.dataset.noteCh);
+          const val = ta.value;
+          if (val.trim()) {
+            appState.notes[num] = val;
+          } else {
+            delete appState.notes[num];
+          }
+          saveState();
+          const ind = document.getElementById(`note-saved-indicator-${num}`);
+          if (ind) {
+            ind.textContent = val.trim() ? "محفوظة محلياً ✓" : "غير مضافة";
+            ind.className = val.trim() ? "text-[11px] text-emerald-400" : "text-[11px] text-slate-500";
+          }
+        });
+      });
+    }
+
+    function renderProgressHeader() {
+      const totalStudied = appState.studied.length;
+      const pct = Math.round((totalStudied / 190) * 100);
+      document.getElementById("global-progress-bar").style.width = `${pct}%`;
+      document.getElementById("global-progress-text").textContent = `${totalStudied} / 190 (${pct}%)`;
+      document.getElementById("bookmark-count").textContent = String(appState.bookmarks.length);
+      document.getElementById("studied-count").textContent = String(totalStudied);
+    }
+
+    function renderAll(forceOpen = false) {
+      renderProgressHeader();
+      renderTabsBar();
+      renderTabOverview();
+      renderChaptersGrid(forceOpen);
+    }
+
+    /**
+     * =========================================================================
+     * 5. MEDICATION DOSAGE & CLINICAL CALCULATOR ENGINE
+     * =========================================================================
+     */
+    function computeIbwKg(sex, heightCm) {
+      // Devine formula in cm (1 inch = 2.54 cm; base 5 ft = 152.4 cm)
+      const inchesOver5Ft = Math.max(0, (heightCm - 152.4) / 2.54);
+      const base = sex === "female" ? 45.5 : 50.0;
+      return Math.max(10, base + 2.3 * inchesOver5Ft);
+    }
+
+    function fmtNum(n, decimals = 1) {
+      if (!Number.isFinite(n)) return "—";
+      const factor = Math.pow(10, decimals);
+      return String(Math.round(n * factor) / factor);
+    }
+
+    function renderCalculator() {
+      const w = Math.max(1, Number(appState.calc.weight) || 70);
+      const sex = appState.calc.sex || "male";
+      const h = Math.max(45, Number(appState.calc.height) || 175);
+      const tbsa = Math.min(100, Math.max(0, Number(appState.calc.tbsa) || 0));
+
+      document.getElementById("calc-weight").value = w;
+      document.getElementById("calc-sex").value = sex;
+      document.getElementById("calc-height").value = h;
+      document.getElementById("calc-tbsa").value = tbsa;
+
+      const ibw = computeIbwKg(sex, h);
+      const tvLow = 6 * ibw;
+      const tvHigh = 8 * ibw;
+
+      document.getElementById("ibw-summary-strip").innerHTML = `
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-slate-400 block">الوزن المثالي للجسم (IBW — الفصل 2):</span>
+          <span class="font-display font-extrabold text-base text-goldlight tabular-nums">${fmtNum(ibw, 1)} kg</span>
+        </div>
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-slate-400 block">حجم المد الوقائي (6–8 mL/kg IBW):</span>
+          <span class="font-display font-extrabold text-base text-emerald-300 tabular-nums">${fmtNum(tvLow, 0)} – ${fmtNum(tvHigh, 0)} mL</span>
+        </div>
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-slate-400 block">حجم المد في ARDS (6 mL/kg IBW):</span>
+          <span class="font-display font-extrabold text-base text-sky-300 tabular-nums">${fmtNum(tvLow, 0)} mL</span>
+        </div>
+      `;
+
+      // Highlight active category button
+      document.querySelectorAll(".calc-cat-btn").forEach((btn) => {
+        const active = btn.dataset.cat === appState.calc.category;
+        btn.className = `calc-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition ${
+          active
+            ? "bg-gold text-obsidian font-extrabold shadow"
+            : "bg-obsidian text-slate-300 border border-slate-700 font-bold hover:bg-slateelev"
+        }`;
+      });
+
+      const cat = appState.calc.category;
+      const resultsEl = document.getElementById("calc-results-container");
+      let cards = [];
+
+      if (cat === "seizure") {
+        const levDose = Math.min(4500, 60 * w);
+        cards = [
+          {
+            name: "لورازيبام (Lorazepam) — الخط الأول",
+            source: "الفصل 61 / الفصل 138",
+            rule: "0.1 mg/kg IV (عادة 2–4 mg IV، قابلة للتكرار مرة واحدة)",
+            calcText: `${fmtNum(0.1 * w, 2)} mg IV (الجرعة النموذجية في الملفات: 2–4 mg IV، قابلة للتكرار مرة واحدة)`,
+            note: "مراقبة التنفس وضغط الدم بعد إعطاء البنزوديازيبينات."
+          },
+          {
+            name: "ميدازولام (Midazolam) وديازيبام (Diazepam) — الخط الأول",
+            source: "الفصل 61 / الفصل 138",
+            rule: "ميدازولام 10 mg IM للبالغين (أو وزني للأطفال) • ديازيبام 5–10 mg IV",
+            calcText: `بالغ: Midazolam 10 mg IM أو Diazepam 5–10 mg IV`,
+            note: "خيار عملي سريع عند صعوبة الوصول الوريدي الفوري بالميدازولام العضلي."
+          },
+          {
+            name: "ليفيتيراسيتام (Levetiracetam) — الخط الثاني",
+            source: "الفصل 61 / الفصل 138",
+            rule: "60 mg/kg IV (بحد أقصى 4,500 mg)",
+            calcText: `${fmtNum(levDose, 0)} mg IV ${60 * w > 4500 ? "(تم تطبيق الحد الأقصى 4,500 mg)" : ""}`,
+            note: "الحد الأقصى المسجل في الملفات هو 4,500 mg."
+          },
+          {
+            name: "فوسفينيتوين (Fosphenytoin)، فينيتوين (Phenytoin)، وفالبروات (Valproate)",
+            source: "الفصل 61 / الفصل 138",
+            rule: "Fosphenytoin 20 mg PE/kg IV • Phenytoin 20 mg/kg IV • Valproate 40 mg/kg IV",
+            calcText: `Fosphenytoin: ${fmtNum(20 * w, 0)} mg PE IV • Phenytoin: ${fmtNum(20 * w, 0)} mg IV • Valproate: ${fmtNum(40 * w, 0)} mg IV`,
+            note: "مراقبة القلب والضغط ومعدل التسريب؛ تجنب الفالبروات في الحمل أو أمراض الكبد الشديدة وفق البروتوكول."
+          }
+        ];
+      } else if (cat === "rsi") {
+        cards = [
+          {
+            name: "إيتوميدات (Etomidate) — تحريض RSI",
+            source: "الفصل 1",
+            rule: "0.3 mg/kg IV",
+            calcText: `${fmtNum(0.3 * w, 1)} mg IV`,
+            note: "قد يثبط تصنيع الكورتيزول مؤقتاً؛ يُراعى الحذر في مرضى القصور الكظري/الإنتان."
+          },
+          {
+            name: "كيتامين (Ketamine) — تحريض RSI",
+            source: "الفصل 1",
+            rule: "1.5–2 mg/kg IV قياسياً (أو 0.5–1 mg/kg IV في الصدمة)",
+            calcText: `قياسي: ${fmtNum(1.5 * w, 1)} – ${fmtNum(2 * w, 1)} mg IV • في الصدمة: ${fmtNum(0.5 * w, 1)} – ${fmtNum(1 * w, 1)} mg IV`,
+            note: "يُخفّض في الصدمة/نقص الحجم لتقليل خطر الهبوط القلبي الوعائي المفاجئ."
+          },
+          {
+            name: "بروبوفول (Propofol) — تحريض RSI",
+            source: "الفصل 1",
+            rule: "1.5–2 mg/kg IV (يُخفّض ~50% في المرضى الهشين)",
+            calcText: `قياسي: ${fmtNum(1.5 * w, 1)} – ${fmtNum(2 * w, 1)} mg IV • مخفّض 50%: ${fmtNum(0.75 * w, 1)} – ${fmtNum(1 * w, 1)} mg IV`,
+            note: "قد يسبب هبوط ضغط ملحوظاً؛ يُنصح بخفض الجرعة في الهشاشة أو عدم الاستقرار."
+          },
+          {
+            name: "سكسينيل كولين (Succinylcholine) وروكورونيوم (Rocuronium) وسوجاماديكس (Sugammadex)",
+            source: "الفصل 1",
+            rule: "Succinylcholine 1.5 mg/kg IV (2 mg/kg رضع) • Rocuronium 1.0–1.2 mg/kg IV • Sugammadex 16 mg/kg IV للإنقاذ",
+            calcText: `Succinylcholine: ${fmtNum(1.5 * w, 1)} mg IV (رضيع 2 mg/kg: ${fmtNum(2 * w, 1)} mg) • Rocuronium: ${fmtNum(1.0 * w, 1)} – ${fmtNum(1.2 * w, 1)} mg IV • Sugammadex rescue: ${fmtNum(16 * w, 0)} mg IV`,
+            note: "تجنب Succinylcholine في فرط البوتاسيوم أو الحروق بعد >24–48 ساعة أو الأمراض العصبية العضلية المزمنة."
+          },
+          {
+            name: "تسريب الفنتانيل بعد التنبيب (Post-intubation Fentanyl)",
+            source: "الفصل 1",
+            rule: "1–2 mcg/kg/hr IV",
+            calcText: `${fmtNum(1 * w, 0)} – ${fmtNum(2 * w, 0)} mcg/hr IV`,
+            note: "يُضبط مع التسكين/التخدير ومراقبة الضغط والتهوية."
+          }
+        ];
+      } else if (cat === "trauma_shock") {
+        const burn4 = 4 * w * tbsa;
+        const burn2 = 2 * w * tbsa;
+        const uoAdult = 0.5 * w;
+        const uoChild = 1.0 * w;
+        cards = [
+          {
+            name: "حمض الترانيكساميك (Tranexamic Acid - TXA)",
+            source: "الفصل 3",
+            rule: "1 g IV خلال 10 دقائق ثم 1 g IV خلال 8 ساعات (خلال ≤ 3 ساعات من الإصابة)",
+            calcText: `جرعة ثابتة في الملفات: 1 g IV خلال 10 min + 1 g IV خلال 8 hr (الحد الزمني: ≤ 3 ساعات من الرضح)`,
+            note: "تجنب البدء المتأخر بعد 3 ساعات من الإصابة الرضحية."
+          },
+          {
+            name: "الإنعاش بالسوائل البلورية ورافعات الضغط في الصدمة الإنتانية",
+            source: "الفصل 71",
+            rule: "سوائل بلورية متوازنة 30 mL/kg IV • Norepinephrine 0.01–3 mcg/kg/min • Vasopressin حتى 0.03 units/min",
+            calcText: `سوائل 30 mL/kg: ${fmtNum(30 * w, 0)} mL IV • Norepinephrine: ${fmtNum(0.01 * w, 2)} – ${fmtNum(3 * w, 1)} mcg/min • Vasopressin: حتى 0.03 units/min`,
+            note: "الهدف الديناميكي MAP ≥ 65 mmHg مع تقييم الاستجابة واللاكتات."
+          },
+          {
+            name: "إنعاش سوائل الحروق وإدرار البول المستهدف (Burn Resuscitation)",
+            source: "الفصل 81",
+            rule: "4 mL × kg × %TBSA أو 2 mL × kg × %TBSA (نصف الكمية في أول 8 ساعات من وقت الحرق) • UOP: 0.5 mL/kg/hr بالغين / 1.0 mL/kg/hr أطفال",
+            calcText: `إجمالي 24 ساعة (4 mL): ${fmtNum(burn4, 0)} mL (أول 8 ساعات من وقت الحرق: ${fmtNum(burn4 / 2, 0)} mL) • أو (2 mL): ${fmtNum(burn2, 0)} mL (أول 8 ساعات: ${fmtNum(burn2 / 2, 0)} mL) • UOP مستهدف: ${fmtNum(uoAdult, 1)} mL/hr (بالغ) / ${fmtNum(uoChild, 1)} mL/hr (طفل)`,
+            note: "يُحتسب وقت الـ 8 ساعات الأولى من لحظة حدوث الحرق وتُعاير السوائل حسب إدرار البول."
+          }
+        ];
+      } else if (cat === "endocrine_id_anaph") {
+        const epiPed = Math.min(0.5, 0.01 * w);
+        cards = [
+          {
+            name: "الأدرينالين العضلي في التأق (Epinephrine IM)",
+            source: "الفصل 65",
+            rule: "0.3–0.5 mg IM للبالغين • ~0.01 mg/kg IM (حتى 0.3–0.5 mg) للأطفال في الفخذ الوحشي",
+            calcText: `بالغ: 0.3–0.5 mg IM • وزني (~0.01 mg/kg بحد أقصى 0.5 mg): ${fmtNum(epiPed, 2)} mg IM`,
+            note: "الإجراء الأول الفوري في التأق؛ يمكن التكرار كل 5–15 دقيقة عند الحاجة."
+          },
+          {
+            name: "تسريب الأنسولين المنتظم في DKA (Regular Insulin Infusion)",
+            source: "الفصل 68",
+            rule: "~0.1 units/kg/hr (نطاق 0.1–0.14 units/kg/hr)",
+            calcText: `${fmtNum(0.1 * w, 2)} units/hr (نطاق 0.1–0.14: ${fmtNum(0.1 * w, 2)} – ${fmtNum(0.14 * w, 2)} units/hr)`,
+            note: "يُراعى مستوى البوتاسيوم قبل بدء الأنسولين ويُضاف الدكستروز عند هبوط الجلوكوز إلى ~200–250 mg/dL."
+          },
+          {
+            name: "هيدروكورتيزون في الأزمة الكظرية (Hydrocortisone)",
+            source: "الفصل 69",
+            rule: "100 mg IV جرعة بدئية، ثم 50 mg IV كل 6 ساعات (أو 200 mg خلال 24 ساعة)",
+            calcText: `جرعة ثابتة في الملفات: 100 mg IV فوراً ثم 50 mg IV q6h (أو 200 mg/24h)`,
+            note: "لا يُؤجَّل بانتظار نتائج المختبر عند الاشتباه السريري."
+          },
+          {
+            name: "فانكومايسين (Vancomycin) وأسيكلوفير (Acyclovir) والغلوبولين المناعي للكزاز (TIG)",
+            source: "الفصول 76 و80",
+            rule: "Vancomycin 15–20 mg/kg IV • Acyclovir 10 mg/kg IV q8h • Tetanus TIG 250 units IM",
+            calcText: `Vancomycin: ${fmtNum(15 * w, 0)} – ${fmtNum(20 * w, 0)} mg IV • Acyclovir: ${fmtNum(10 * w, 0)} mg IV q8h • TIG: 250 units IM`,
+            note: "تُعدَّل جرعات الأدوية الكلوية حسب وظائف الكلى وفق البروتوكول."
+          },
+          {
+            name: "الجرعات القصوى للمخدرات الموضعية (Lidocaine & Bupivacaine)",
+            source: "الفصل 160",
+            rule: "Lidocaine ~4.5 mg/kg plain / ~7 mg/kg مع أدرينالين • Bupivacaine ~2.5–3 mg/kg • Buffered ratio ~1 mL NaHCO3 8.4% لكل 9 mL ليدوكائين",
+            calcText: `Lidocaine (plain): ${fmtNum(4.5 * w, 0)} mg max • Lidocaine (+Epi): ${fmtNum(7 * w, 0)} mg max • Bupivacaine: ${fmtNum(2.5 * w, 0)} – ${fmtNum(3 * w, 0)} mg max`,
+            note: "احسب إجمالي ملليجرامات المخدر من التركيز المئوي (مثلاً 1% = 10 mg/mL، 2% = 20 mg/mL) وتجنب الحقن الوعائي."
+          }
+        ];
+      } else {
+        cards = [
+          {
+            name: "الفجوة الأنيونية (Anion Gap — الفصل 175)",
+            source: "الفصل 175",
+            rule: "AG = Na - (Cl + HCO3)",
+            calcText: "استخدم الحاسبة التفاعلية أسفل هذه البطاقة لإدخال Na و Cl و HCO3 وحساب النتيجة فوراً."
+          },
+          {
+            name: "الصوديوم المصحح لفرط السكر (Corrected Na — الفصل 68)",
+            source: "الفصل 68",
+            rule: "Corrected Na = Measured Na + 0.016 × (Glucose - 100)",
+            calcText: "يُصحّح انخفاض الصوديوم الظاهري الناتج عن السحب التناضحي للماء في ارتفاع سكر الدم."
+          },
+          {
+            name: "معادلة وينتر (Winter's Formula — الفصل 175)",
+            source: "الفصل 175",
+            rule: "Expected PaCO2 = 1.5 × HCO3 + 8 ± 2",
+            calcText: "تُستخدم لتقييم مدى كفاية التعويض التنفسي في الحماض الاستقلابي."
+          },
+          {
+            name: "العدد اللازم للعلاج (NNT — الفصل 176)",
+            source: "الفصل 176",
+            rule: "NNT = 1 / ARR",
+            calcText: "يُحسب بقسمة 1 على الفارق المطلق للمخاطر (ARR)."
+          }
+        ];
+      }
+
+      resultsEl.innerHTML = cards.map((c) => `
+        <div class="bg-obsidian border border-slate-800 hover:border-gold/30 rounded-2xl p-4 space-y-2 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display font-extrabold text-sm sm:text-base text-white">${escapeHtml(c.name)}</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-gold/15 text-goldlight border border-gold/30 text-xs font-bold">${escapeHtml(c.source)}</span>
+          </div>
+          <p class="text-xs text-slate-400">القاعدة في الملفات: <span class="text-slate-200 font-medium">${escapeHtml(c.rule)}</span></p>
+          <div class="bg-charcoal border border-emerald-500/25 rounded-xl px-3.5 py-2.5">
+            <p class="font-display font-extrabold text-sm sm:text-base text-emerald-300 tabular-nums">${escapeHtml(c.calcText)}</p>
+          </div>
+          <p class="text-xs text-amber-200/85">⚠️ ${escapeHtml(c.note)}</p>
+        </div>
+      `).join("");
+
+      renderAcidBaseMiniCalc();
+    }
+
+    function renderAcidBaseMiniCalc() {
+      const na = Number(document.getElementById("ab-na").value) || 0;
+      const cl = Number(document.getElementById("ab-cl").value) || 0;
+      const hco3 = Number(document.getElementById("ab-hco3").value) || 0;
+      const glu = Number(document.getElementById("ab-glu").value) || 0;
+      const cer = Number(document.getElementById("ab-cer").value) || 0;
+      const eer = Number(document.getElementById("ab-eer").value) || 0;
+
+      appState.calc.abNa = na;
+      appState.calc.abCl = cl;
+      appState.calc.abHco3 = hco3;
+      appState.calc.abGlu = glu;
+      appState.calc.abCer = cer;
+      appState.calc.abEer = eer;
+      saveState();
+
+      const ag = na - (cl + hco3);
+      const corrNa = na + 0.016 * (glu - 100);
+      const winterCenter = 1.5 * hco3 + 8;
+      const winterLow = winterCenter - 2;
+      const winterHigh = winterCenter + 2;
+
+      const arrPct = Math.abs(cer - eer);
+      const arrDec = arrPct / 100;
+      const nntText = arrDec > 0 ? fmtNum(1 / arrDec, 1) : "غير محدد (ARR = 0)";
+
+      document.getElementById("ab-formula-outputs").innerHTML = `
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-[11px] text-slate-400 block">Anion Gap (Ch. 175)</span>
+          <span class="font-display font-extrabold text-base text-goldlight tabular-nums">${fmtNum(ag, 1)} mEq/L</span>
+        </div>
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-[11px] text-slate-400 block">Corrected Na (Ch. 68)</span>
+          <span class="font-display font-extrabold text-base text-sky-300 tabular-nums">${fmtNum(corrNa, 1)} mEq/L</span>
+        </div>
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-[11px] text-slate-400 block">Winter's Expected PaCO2 (Ch. 175)</span>
+          <span class="font-display font-extrabold text-base text-emerald-300 tabular-nums">${fmtNum(winterLow, 1)} – ${fmtNum(winterHigh, 1)} mmHg</span>
+        </div>
+        <div class="bg-charcoal border border-slate-800 rounded-xl p-3">
+          <span class="text-[11px] text-slate-400 block">ARR = ${fmtNum(arrPct, 1)}% • NNT (Ch. 176)</span>
+          <span class="font-display font-extrabold text-base text-amber-300 tabular-nums">${nntText}</span>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 6. AI STUDY & SOURCE Q&A ASSISTANT (LOCAL + OPTIONAL GEMINI API)
+     * =========================================================================
+     */
+    function retrieveGroundedContext(query) {
+      const q = query.trim().toLowerCase();
+      const tokens = q.split(/[\s،,?.!؟()\-:]+/).filter((t) => t.length >= 2);
+
+      // Score chapters
+      const scoredChapters = ALL_CHAPTERS.map((ch) => {
+        const text = [
+          `الفصل ${ch.num}`,
+          ch.title,
+          ch.sourceRef,
+          ...ch.fundamentals,
+          ...ch.management,
+          ...ch.redFlags,
+          ...ch.pearls,
+          ...ch.qa.flatMap((x) => [x.q, x.a]),
+          ...ch.checklist
+        ].join(" ").toLowerCase();
+
+        let score = 0;
+        if (q.includes(`الفصل ${ch.num}`) || q.includes(`chapter ${ch.num}`) || new RegExp(`\\b${ch.num}\\b`).test(q)) {
+          score += ch.hasFullNotes ? 20 : 8;
+        }
+        if (ch.hasFullNotes) score += 2;
+
+        for (const tok of tokens) {
+          if (text.includes(tok)) score += 3;
+        }
+        return { ch, score };
+      }).filter((x) => x.score > 2).sort((a, b) => b.score - a.score).slice(0, 4);
+
+      // Score additional attached topic references
+      const scoredTopics = ATTACHED_TOPIC_REFERENCES.map((tp) => {
+        let score = 0;
+        for (const kw of tp.keywords) {
+          if (q.includes(kw.toLowerCase())) score += 5;
+        }
+        for (const tok of tokens) {
+          if (tp.summary.toLowerCase().includes(tok) || tp.title.toLowerCase().includes(tok)) score += 2;
+        }
+        return { tp, score };
+      }).filter((x) => x.score >= 4).sort((a, b) => b.score - a.score).slice(0, 2);
+
+      return { scoredChapters, scoredTopics };
+    }
+
+    function generateLocalGroundedAnswer(query) {
+      const { scoredChapters, scoredTopics } = retrieveGroundedContext(query);
+
+      if (scoredChapters.length === 0 && scoredTopics.length === 0) {
+        return {
+          text: "لم أجد تطابقاً مباشراً في النصوص المفهرسة للفصول المرفقة لهذا الاستعلام. جرّب البحث بكلمات مثل: «الحالة الصرعية»، «الأسيتامينوفين»، «فرط البوتاسيوم»، «DKA»، «مجرى الهواء»، «الإنتان»، «الحروق»، أو «الفجوة الأنيونية» مع تحديد رقم الفصل.",
+          citations: ["rosens-em-chapters-1-60-compact.pdf", "rosens-em-chapters-61-140-v3.pdf", "rosens-em-chapters-141-192-merged.pdf"]
+        };
+      }
+
+      const lines = [];
+      const citations = [];
+
+      for (const { tp } of scoredTopics) {
+        lines.push(`• **${tp.title}** (${tp.source}): ${tp.summary}`);
+        citations.push(`[source: ${tp.source} • الفصل ${tp.chapterNum} / التبويب ${tp.tabNum}]`);
+      }
+
+      for (const { ch } of scoredChapters) {
+        citations.push(`[source: ${ch.sourceRef} • الفصل ${ch.num} / التبويب ${ch.tabNum}]`);
+        if (ch.hasFullNotes) {
+          const mgmtPreview = ch.management.slice(0, 2).join(" — ");
+          const rfPreview = ch.redFlags[0] || "";
+          lines.push(
+            `• **الفصل ${ch.num}: ${ch.title}** (${ch.sourceRef}, التبويب ${ch.tabNum}):\n` +
+            `  - الإدارة/العلاج: ${mgmtPreview}\n` +
+            (rfPreview ? `  - تحذير سريري: ${rfPreview}` : "")
+          );
+        } else {
+          lines.push(
+            `• **الفصل ${ch.num}** (${ch.sourceRef}, التبويب ${ch.tabNum}): ${ch.fundamentals[0]}`
+          );
+        }
+      }
+
+      return {
+        text: lines.join("\n\n"),
+        citations: [...new Set(citations)]
+      };
+    }
+
+    async function askAiAssistant(query) {
+      const messagesContainer = document.getElementById("ai-chat-messages");
+      if (!messagesContainer) return;
+
+      // Append user message
+      const userBubble = document.createElement("div");
+      userBubble.className = "bg-gold/15 border border-gold/35 rounded-2xl p-3.5 text-xs sm:text-sm text-white mr-auto max-w-[90%]";
+      userBubble.innerHTML = `<div class="text-[11px] font-bold text-goldlight mb-1">أنت</div><p>${escapeHtml(query)}</p>`;
+      messagesContainer.appendChild(userBubble);
+
+      // Append typing indicator
+      const loadingBubble = document.createElement("div");
+      loadingBubble.className = "bg-obsidian border border-slate-800 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-300 ml-auto max-w-[92%]";
+      loadingBubble.textContent = "جاري البحث في قاعدة بيانات الفصول والملفات المرفقة...";
+      messagesContainer.appendChild(loadingBubble);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      const localResult = generateLocalGroundedAnswer(query);
+      let finalAnswerText = localResult.text;
+      let finalCitations = localResult.citations;
+      let engineLabel = "محرك الاسترجاع المحلي المضمن (Offline Grounded KB)";
+
+      // Optional Gemini API integration if user configured an API key
+      const apiKey = (appState.geminiApiKey || "").trim();
+      if (apiKey && navigator.onLine) {
+        try {
+          const contextPayload = localResult.text;
+          const prompt = [
+            "أنت مساعد دراسة طبي متخصص في مرجع Rosen's Emergency Medicine (10th Edition) استناداً إلى الملفات المرفقة للمستخدم فقط.",
+            "أجب باللغة العربية بوضوح ودقة دون اختلاق حقائق أو جرعات خارج السياق المرفق، واذكر رقم الفصل والتبويب والمصدر في نهاية الإجابة.",
+            `السياق المستخرج من الملفات:\n${contextPayload}`,
+            `سؤال المستخدم:\n${query}`
+          ].join("\n\n");
+
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+
+          if (resp.ok) {
+            const data = await resp.json();
+            const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (candidateText && candidateText.trim()) {
+              finalAnswerText = candidateText.trim();
+              engineLabel = "Gemini API + سياق الملفات المرفقة";
+            }
+          }
+        } catch (err) {
+          console.warn("Gemini API fallback to local engine:", err);
+        }
+      }
+
+      loadingBubble.className = "bg-obsidian border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm text-slate-100 ml-auto max-w-[95%] space-y-2.5";
+      loadingBubble.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-emerald-300">🤖 مساعد الملفات (${escapeHtml(engineLabel)})</span>
+        </div>
+        <div class="whitespace-pre-line leading-relaxed text-slate-200">${escapeHtml(finalAnswerText)}</div>
+        ${
+          finalCitations.length > 0
+            ? `<div class="pt-2 border-t border-slate-800 flex flex-wrap gap-1.5">
+                ${finalCitations.map((c) => `<span class="px-2 py-0.5 rounded-md bg-charcoal text-goldlight border border-gold/25 text-[11px] font-medium">${escapeHtml(c)}</span>`).join("")}
+               </div>`
+            : ""
+        }
+      `;
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function openAiModalWithPrompt(promptText) {
+      const modal = document.getElementById("ai-modal");
+      modal.classList.remove("hidden");
+      if (promptText) {
+        askAiAssistant(promptText);
+      } else {
+        document.getElementById("ai-prompt-input")?.focus();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. PWA SERVICE WORKER FALLBACK & INSTALL PROMPT
+     * =========================================================================
+     */
+    function setupServiceWorkerSafely() {
+      const badge = document.getElementById("sw-status-badge");
+      const protocol = window.location.protocol;
+
+      if (!("serviceWorker" in navigator)) {
+        if (badge) badge.textContent = "غير مدعوم في المتصفح (localStorage نشط)";
+        return;
+      }
+
+      // Gracefully handle blob: or file: or non-secure origins without throwing errors
+      if (protocol !== "http:" && protocol !== "https:") {
+        if (badge) {
+          badge.textContent = `وضع المعاينة (${protocol}) • التخزين المحلي نشط`;
+          badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        }
+        return;
+      }
+
+      const swCode = `
+        const CACHE_NAME = 'rosens-em-10th-pwa-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+          );
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            ).then(() => self.clients.claim())
+          );
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              if (cached) return cached;
+              return fetch(event.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => cached || Response.error());
+            })
+          );
+        });
+      `;
+
+      try {
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker
+          .register(swUrl)
+          .then(() => {
+            if (badge) {
+              badge.textContent = "Service Worker مفعل ✓ (جاهز للعمل دون إنترنت)";
+              badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+            }
+          })
+          .catch((err) => {
+            console.warn("SW registration skipped/failed:", err);
+            if (badge) {
+              badge.textContent = "وضع احتياطي نشط (localStorage)";
+              badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slatepanel text-slate-300 border border-slate-700";
+            }
+          })
+          .finally(() => {
+            URL.revokeObjectURL(swUrl);
+          });
+      } catch (err) {
+        console.warn("SW blob setup fallback:", err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    function initApp() {
+      // Seed initial AI greeting
+      const aiMsgs = document.getElementById("ai-chat-messages");
+      if (aiMsgs && aiMsgs.children.length === 0) {
+        const welcome = document.createElement("div");
+        welcome.className = "bg-obsidian border border-gold/25 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 space-y-2";
+        welcome.innerHTML = `
+          <p class="font-display font-extrabold text-goldlight">مرحباً بك في مساعد الذكاء الاصطناعي لملفات روزن (الإصدار العاشر)</p>
+          <p class="leading-relaxed text-slate-300">
+            يمكنك سؤالي عن الجرعات والعتبات والتحذيرات والأسئلة والمراجع الواردة في الملفات المرفقة عبر 19 تبويباً و190 فصلاً، مع ذكر رقم الفصل والتبويب والمصدر.
+          </p>
+        `;
+        aiMsgs.appendChild(welcome);
+      }
+
+      // Render initial 19 tabs and active 10 chapters
+      renderAll(false);
+
+      // Tab navigation buttons
+      document.getElementById("btn-prev-tab")?.addEventListener("click", () => {
+        appState.activeTab = appState.activeTab > 1 ? appState.activeTab - 1 : 19;
+        saveState();
+        renderAll(false);
+      });
+
+      document.getElementById("btn-next-tab")?.addEventListener("click", () => {
+        appState.activeTab = appState.activeTab < 19 ? appState.activeTab + 1 : 1;
+        saveState();
+        renderAll(false);
+      });
+
+      document.getElementById("btn-mark-tab-studied")?.addEventListener("click", () => {
+        const tabDef = TAB_DEFINITIONS[appState.activeTab - 1];
+        for (let ch = tabDef.start; ch <= tabDef.end; ch++) {
+          if (!appState.studied.includes(ch)) {
+            appState.studied.push(ch);
+          }
+        }
+        saveState();
+        renderAll(false);
+        showToast(`تم تعليم جميع فصول التبويب ${tabDef.tab} (${tabDef.start}–${tabDef.end}) كمنجزة ✅`, "success");
+      });
+
+      // Search & filters
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("btn-clear-search");
+
+      searchInput?.addEventListener("input", () => {
+        appState.searchQuery = searchInput.value;
+        clearSearchBtn?.classList.toggle("hidden", !appState.searchQuery.trim());
+        saveState();
+        renderChaptersGrid(Boolean(appState.searchQuery.trim()));
+      });
+
+      clearSearchBtn?.addEventListener("click", () => {
+        searchInput.value = "";
+        appState.searchQuery = "";
+        clearSearchBtn.classList.add("hidden");
+        saveState();
+        renderChaptersGrid(false);
+      });
+
+      document.getElementById("batch-filter")?.addEventListener("change", (e) => {
+        appState.batchFilter = e.target.value;
+        saveState();
+        renderChaptersGrid(false);
+      });
+
+      document.getElementById("btn-filter-bookmarked")?.addEventListener("click", () => {
+        appState.filterMode = appState.filterMode === "bookmarked" ? "all" : "bookmarked";
+        saveState();
+        renderChaptersGrid(true);
+      });
+
+      document.getElementById("btn-filter-studied")?.addEventListener("click", () => {
+        appState.filterMode = appState.filterMode === "studied" ? "all" : "studied";
+        saveState();
+        renderChaptersGrid(true);
+      });
+
+      document.getElementById("btn-reset-filters")?.addEventListener("click", () => {
+        appState.filterMode = "all";
+        appState.batchFilter = "all";
+        appState.searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        document.getElementById("batch-filter").value = "all";
+        clearSearchBtn?.classList.add("hidden");
+        saveState();
+        renderChaptersGrid(false);
+      });
+
+      document.getElementById("btn-toggle-answers")?.addEventListener("click", () => {
+        appState.showAnswers = !appState.showAnswers;
+        saveState();
+        renderChaptersGrid(false);
+        showToast(appState.showAnswers ? "تم إظهار إجابات الأسئلة" : "تم إخفاء إجابات الأسئلة لوضع الاختبار الذاتي", "info");
+      });
+
+      document.getElementById("btn-expand-all")?.addEventListener("click", () => {
+        renderChaptersGrid(true);
+        showToast("تم فتح تفاصيل الفصول المعروضة", "info");
+      });
+
+      // Calculator modal controls
+      const calcModal = document.getElementById("calc-modal");
+      document.getElementById("btn-open-calc")?.addEventListener("click", () => {
+        renderCalculator();
+        calcModal.classList.remove("hidden");
+      });
+      document.getElementById("btn-close-calc")?.addEventListener("click", () => {
+        calcModal.classList.add("hidden");
+      });
+      calcModal?.addEventListener("click", (e) => {
+        if (e.target === calcModal) calcModal.classList.add("hidden");
+      });
+
+      document.querySelectorAll(".preset-weight-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.calc.weight = Number(btn.dataset.preset) || 70;
+          saveState();
+          renderCalculator();
+        });
+      });
+
+      ["calc-weight", "calc-sex", "calc-height", "calc-tbsa"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", (e) => {
+          if (id === "calc-weight") appState.calc.weight = Number(e.target.value) || 70;
+          if (id === "calc-sex") appState.calc.sex = e.target.value;
+          if (id === "calc-height") appState.calc.height = Number(e.target.value) || 175;
+          if (id === "calc-tbsa") appState.calc.tbsa = Number(e.target.value) || 0;
+          saveState();
+          renderCalculator();
+        });
+      });
+
+      document.querySelectorAll(".calc-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.calc.category = btn.dataset.cat;
+          saveState();
+          renderCalculator();
+        });
+      });
+
+      ["ab-na", "ab-cl", "ab-hco3", "ab-glu", "ab-cer", "ab-eer"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", renderAcidBaseMiniCalc);
+      });
+
+      // AI Assistant modal controls
+      const aiModal = document.getElementById("ai-modal");
+      document.getElementById("btn-open-ai")?.addEventListener("click", () => openAiModalWithPrompt(""));
+      document.getElementById("btn-close-ai")?.addEventListener("click", () => aiModal.classList.add("hidden"));
+      aiModal?.addEventListener("click", (e) => {
+        if (e.target === aiModal) aiModal.classList.add("hidden");
+      });
+
+      document.querySelectorAll(".ai-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const p = chip.dataset.prompt || "";
+          if (p) openAiModalWithPrompt(p);
+        });
+      });
+
+      document.getElementById("ai-chat-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("ai-prompt-input");
+        const val = (input?.value || "").trim();
+        if (!val) return;
+        input.value = "";
+        askAiAssistant(val);
+      });
+
+      // Settings modal controls
+      const settingsModal = document.getElementById("settings-modal");
+      const apiKeyInput = document.getElementById("gemini-api-key-input");
+
+      document.getElementById("btn-open-settings")?.addEventListener("click", () => {
+        if (apiKeyInput) apiKeyInput.value = appState.geminiApiKey || "";
+        settingsModal.classList.remove("hidden");
+      });
+      document.getElementById("btn-close-settings")?.addEventListener("click", () => {
+        settingsModal.classList.add("hidden");
+      });
+      settingsModal?.addEventListener("click", (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add("hidden");
+      });
+
+      document.getElementById("btn-save-api-key")?.addEventListener("click", () => {
+        appState.geminiApiKey = (apiKeyInput?.value || "").trim();
+        saveState();
+        showToast(appState.geminiApiKey ? "تم حفظ مفتاح Gemini API محلياً" : "تم مسح مفتاح Gemini API والاعتماد على المحرك المحلي", "success");
+      });
+
+      document.getElementById("btn-export-notes")?.addEventListener("click", () => {
+        const studiedList = appState.studied.sort((a, b) => a - b).join(", ") || "لا يوجد";
+        const notesLines = Object.entries(appState.notes)
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .map(([ch, txt]) => `الفصل ${ch}: ${txt}`);
+        const summary = [
+          `ملخص مذاكرة روزن لطب الطوارئ (الإصدار العاشر)`,
+          `المنجز: ${appState.studied.length} / 190 (${studiedList})`,
+          `المحفوظ: ${appState.bookmarks.length}`,
+          notesLines.length ? `\nالملاحظات الشخصية:\n${notesLines.join("\n")}` : ""
+        ].join("\n");
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = summary;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("تم نسخ ملخص المذاكرة والملاحظات إلى الحافظة 📋", "success");
+        } catch (err) {
+          showToast("تعذر النسخ التلقائي للحافظة", "warning");
+        }
+      });
+
+      document.getElementById("btn-reset-progress")?.addEventListener("click", () => {
+        appState.studied = [];
+        appState.bookmarks = [];
+        appState.notes = {};
+        saveState();
+        renderAll(false);
+        showToast("تم تصفير سجل المذاكرة والملاحظات المحلية", "warning");
+      });
+
+      // PWA install prompt handler
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("btn-install-pwa");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn?.classList.remove("hidden");
+        installBtn?.classList.add("flex");
+      });
+
+      installBtn?.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+
+      setupServiceWorkerSafely();
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
