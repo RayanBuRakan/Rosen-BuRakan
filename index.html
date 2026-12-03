@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rosen's EM 10" />
-  <meta name="description" content="Self-contained English Progressive Web App (PWA) for studying Rosen's Emergency Medicine (10th Edition) across 19 tabs and 190 sequential chapters with dosing calculators and grounded File AI Assistant." />
+  <meta name="description" content="Complete single-file English Progressive Web App (PWA) for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with per-tab isolated PDF upload and viewer windows, dosing calculators, and grounded File AI Assistant." />
   <title>Rosen's Emergency Medicine (10th Edition) — Study PWA</title>
 
-  <!-- Fonts -->
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -126,7 +126,7 @@
       const manifestObj = {
         name: "Rosen's Emergency Medicine (10th Edition)",
         short_name: "Rosen's EM 10",
-        description: "Self-contained English PWA for studying Rosen's Emergency Medicine (10th Edition) across 19 tabs and 190 sequential chapters.",
+        description: "Self-contained English PWA for studying Rosen's Emergency Medicine (10th Edition) across 19 sequential tabs and 190 chapters with per-tab isolated PDF storage.",
         start_url: "./",
         display: "standalone",
         background_color: "#0b0e14",
@@ -175,17 +175,12 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 truncate">
-            Sequential emergency medicine study workspace with PDF Library, Dosing Calculators &amp; File AI Assistant
+            Per-tab isolated PDF upload &amp; viewer • Dosing &amp; clinical calculators • Grounded File AI Assistant
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="btn-open-pdf-library" type="button" class="px-3.5 py-2 rounded-xl bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow">
-          <span>📄</span>
-          <span>PDF Library (<span id="header-pdf-count">0</span>)</span>
-        </button>
-
         <button id="btn-open-calc" type="button" class="px-3.5 py-2 rounded-xl bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/35 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow">
           <span>🧮</span>
           <span>Dosing Calculators</span>
@@ -229,7 +224,7 @@
             📝 Notes: <strong id="header-notes-count">0</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slatepanel text-goldlight border border-gold/25 font-semibold">
-            📄 PDFs: <strong id="header-pdf-count-strip">0</strong>
+            📄 Total PDFs: <strong id="header-pdf-count-strip">0</strong>
           </span>
         </div>
       </div>
@@ -293,7 +288,7 @@
       <div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
         <h2 class="font-display font-bold text-sm sm:text-base text-slate-200 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-gold"></span>
-          <span>19 Sequential Tabs (10 Chapters per Tab • Chapters 1–190) + PDF Library Tab</span>
+          <span>19 Sequential Tabs (10 Chapters per Tab • Chapters 1–190)</span>
         </h2>
         <span id="current-tab-range-badge" class="text-xs font-bold text-gold bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full tabular-nums">
           Tab 1: Chapters 1 – 10
@@ -301,117 +296,7 @@
       </div>
 
       <div id="tabs-bar" class="flex gap-2 overflow-x-auto custom-scroll pb-2">
-        <!-- Populated dynamically (Tabs 1..19 + PDF Library Tab) -->
-      </div>
-    </section>
-
-    <!-- Dedicated PDF Library Tab Workspace (Shown when PDF Library tab is active) -->
-    <section id="pdf-library-workspace" class="hidden space-y-5" aria-label="PDF Library Workspace">
-      <div class="bg-gradient-to-r from-charcoal via-slatepanel to-charcoal border border-gold/30 rounded-2xl p-4 sm:p-5 shadow-card">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-3 py-1 rounded-full bg-gold text-obsidian font-display font-extrabold text-xs">
-                PDF Library Tab
-              </span>
-              <span class="px-3 py-1 rounded-full bg-obsidian/80 text-goldlight border border-gold/30 font-bold text-xs">
-                IndexedDB Persistent Storage
-              </span>
-            </div>
-            <h3 class="font-display font-extrabold text-lg sm:text-2xl text-white">
-              Saved Emergency Medicine PDFs &amp; Embedded Viewer
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-300">
-              Upload PDF files via file picker or drag-and-drop. Files are stored locally in IndexedDB with metadata in localStorage across reloads.
-            </p>
-          </div>
-          <button type="button" data-tab="1" class="tab-btn px-3.5 py-2 rounded-xl bg-obsidian hover:bg-slateelev text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition shrink-0">
-            ← Back to Chapter Tabs
-          </button>
-        </div>
-      </div>
-
-      <!-- Dropzone & Upload Controls -->
-      <div
-        id="pdf-dropzone"
-        class="bg-charcoal border-2 border-dashed border-gold/40 hover:border-gold rounded-2xl p-6 text-center space-y-3 transition cursor-pointer"
-        tabindex="0"
-        role="button"
-        aria-label="Upload PDF files via click or drag-and-drop"
-      >
-        <p class="text-3xl">📥</p>
-        <p class="font-display font-extrabold text-sm sm:text-base text-white">
-          Drag &amp; drop PDF files here, or click to select from your device
-        </p>
-        <p class="text-xs text-slate-400">
-          Supports multiple PDF files • Saved in IndexedDB across browser sessions and reloads
-        </p>
-        <div class="pt-1">
-          <label for="pdf-file-picker" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-gold to-goldlight text-obsidian font-extrabold text-xs sm:text-sm hover:brightness-105 cursor-pointer shadow-goldglow">
-            <span>📄 Choose PDF File(s)</span>
-          </label>
-          <input id="pdf-file-picker" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
-        </div>
-      </div>
-
-      <!-- Saved PDFs List -->
-      <div class="bg-charcoal border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3 shadow-card">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h4 class="font-display font-bold text-sm sm:text-base text-goldlight">
-            Saved PDFs (<span id="pdf-library-count">0</span>)
-          </h4>
-          <span class="text-xs text-slate-400">Select a PDF to open it in the embedded viewer window</span>
-        </div>
-        <div id="pdf-library-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Embedded PDF Viewer Window -->
-      <div id="pdf-viewer-panel" class="bg-charcoal border border-gold/35 rounded-2xl overflow-hidden shadow-2xl space-y-0">
-        <div class="px-4 sm:px-5 py-3.5 bg-slatepanel border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="min-w-0">
-            <h4 id="pdf-viewer-title" class="font-display font-extrabold text-sm sm:text-base text-white truncate">
-              PDF Viewer Window — No PDF Selected
-            </h4>
-            <p id="pdf-viewer-meta" class="text-xs text-slate-400">
-              Upload or select a saved PDF above to preview it here.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <label for="pdf-jump-page-input" class="text-xs font-bold text-slate-300">Page:</label>
-            <input
-              id="pdf-jump-page-input"
-              type="number"
-              min="1"
-              value="1"
-              class="w-20 bg-obsidian border border-slate-700 focus:border-gold rounded-xl px-2.5 py-1.5 text-xs text-white tabular-nums outline-none"
-            />
-            <button id="btn-pdf-jump-page" type="button" class="px-3 py-1.5 rounded-xl bg-gold/20 hover:bg-gold/30 text-goldlight border border-gold/40 text-xs font-bold transition">
-              Go
-            </button>
-            <a id="btn-pdf-new-tab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-slateelev text-sky-300 border border-slate-700 text-xs font-bold transition pointer-events-none opacity-50">
-              ↗ New Tab
-            </a>
-            <button id="btn-pdf-close-viewer" type="button" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition">
-              ✕ Hide
-            </button>
-          </div>
-        </div>
-
-        <div id="pdf-viewer-frame-wrap" class="bg-obsidian min-h-[520px] sm:min-h-[640px] flex items-center justify-center p-4">
-          <div id="pdf-viewer-placeholder" class="text-center space-y-2 text-slate-400 max-w-md">
-            <p class="text-3xl">📑</p>
-            <p class="font-display font-bold text-sm text-slate-200">Embedded PDF Viewer Window</p>
-            <p class="text-xs">Choose any uploaded PDF from your library or link a PDF from a chapter study view to display it here.</p>
-          </div>
-          <iframe
-            id="pdf-viewer-iframe"
-            title="Embedded PDF Viewer"
-            class="hidden w-full h-[540px] sm:h-[660px] rounded-xl border border-slate-800 bg-slate-950"
-          ></iframe>
-        </div>
+        <!-- Populated dynamically with Tabs 1..19 -->
       </div>
     </section>
 
@@ -428,6 +313,9 @@
             </span>
             <span id="tab-completion-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-xs tabular-nums">
               0 / 10 Completed
+            </span>
+            <span id="tab-pdf-badge" class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 font-bold text-xs tabular-nums">
+              0 PDFs in Tab 1
             </span>
           </div>
           <h3 id="tab-title" class="font-display font-extrabold text-lg sm:text-2xl text-white">
@@ -448,6 +336,112 @@
           <button id="btn-next-tab" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-slateelev text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition">
             Next Tab →
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PER-TAB ISOLATED PDF UPLOAD, LIBRARY & VIEWER SECTION               -->
+    <!-- =================================================================== -->
+    <section id="tab-pdf-section" class="bg-charcoal border border-gold/30 rounded-2xl p-4 sm:p-5 shadow-card space-y-4 no-print" aria-label="Per-Tab Isolated PDF Upload and Viewer">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="tab-pdf-scope-pill" class="px-2.5 py-0.5 rounded-full bg-gold text-obsidian font-display font-extrabold text-xs tabular-nums">
+              Tab 1 PDFs Only
+            </span>
+            <span class="text-xs text-slate-400">
+              Isolated per tab in IndexedDB — uploading or viewing in Tab N never mixes with Tab M
+            </span>
+          </div>
+          <h4 id="tab-pdf-heading" class="font-display font-extrabold text-base sm:text-lg text-white">
+            Tab 1 PDF Upload &amp; Viewer Window (Chapters 1–10)
+          </h4>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <label for="tab-pdf-file-input" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold to-goldlight hover:brightness-105 text-obsidian font-extrabold text-xs sm:text-sm cursor-pointer transition shadow-goldglow flex items-center gap-1.5">
+            <span>📤</span>
+            <span id="tab-pdf-upload-label">Upload PDF for Tab 1</span>
+          </label>
+          <input id="tab-pdf-file-input" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+          <button id="btn-toggle-tab-pdf-viewer" type="button" class="px-3 py-2 rounded-xl bg-slatepanel hover:bg-slateelev text-goldlight border border-gold/30 text-xs sm:text-sm font-bold transition">
+            🪟 Toggle Viewer Window
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab-Scoped Dropzone -->
+      <div
+        id="tab-pdf-dropzone"
+        class="bg-obsidian/90 border-2 border-dashed border-gold/35 hover:border-gold rounded-xl p-4 text-center space-y-1 transition cursor-pointer"
+        tabindex="0"
+        role="button"
+        aria-label="Drop or click to upload PDF files strictly for the current tab"
+      >
+        <p id="tab-pdf-dropzone-title" class="text-xs sm:text-sm font-bold text-slate-200">
+          Drop PDF file(s) here or click to upload exclusively to Tab 1
+        </p>
+        <p class="text-[11px] text-slate-400">
+          Stored under <code class="text-goldlight">tabId = <span id="tab-pdf-code-id">1</span></code> in IndexedDB with fallback blob URL handling and clean error recovery.
+        </p>
+      </div>
+
+      <!-- Tab-Scoped Saved PDFs List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="tab-pdf-list-label" class="font-bold text-goldlight">Saved PDFs in Tab 1 (0)</span>
+          <span class="text-slate-400">Each tab maintains its own independent PDF list &amp; viewer</span>
+        </div>
+        <div id="tab-pdf-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated dynamically for active tab only -->
+        </div>
+      </div>
+
+      <!-- Tab-Scoped Embedded PDF Viewer Window -->
+      <div id="tab-pdf-viewer-window" class="bg-obsidian border border-gold/30 rounded-2xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3 bg-slatepanel border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p id="tab-pdf-viewer-title" class="font-display font-extrabold text-xs sm:text-sm text-white truncate">
+              Tab 1 PDF Viewer Window — No PDF Selected
+            </p>
+            <p id="tab-pdf-viewer-subtitle" class="text-[11px] text-slate-400">
+              Select a PDF saved in this tab to display it in this window.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <label for="tab-pdf-page-input" class="text-xs font-bold text-slate-300">Page:</label>
+            <input
+              id="tab-pdf-page-input"
+              type="number"
+              min="1"
+              value="1"
+              class="w-16 bg-charcoal border border-slate-700 focus:border-gold rounded-lg px-2 py-1 text-xs text-white tabular-nums outline-none"
+            />
+            <button id="btn-tab-pdf-go-page" type="button" class="px-2.5 py-1 rounded-lg bg-gold/20 hover:bg-gold/30 text-goldlight border border-gold/40 text-xs font-bold transition">
+              Go
+            </button>
+            <a id="btn-tab-pdf-new-tab" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-charcoal hover:bg-slateelev text-sky-300 border border-slate-700 text-xs font-bold transition pointer-events-none opacity-50">
+              ↗ Open Tab
+            </a>
+            <button id="btn-tab-pdf-clear-view" type="button" class="px-2.5 py-1 rounded-lg bg-charcoal hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition">
+              ✕ Clear
+            </button>
+          </div>
+        </div>
+
+        <div id="tab-pdf-viewer-body" class="p-3 sm:p-4 min-h-[480px] sm:min-h-[600px] flex items-center justify-center bg-slate-950/60">
+          <div id="tab-pdf-viewer-empty" class="text-center space-y-2 text-slate-400 max-w-md">
+            <p class="text-3xl">📑</p>
+            <p class="font-display font-bold text-sm text-slate-200">Isolated Tab PDF Viewer Window</p>
+            <p class="text-xs">Upload a PDF to this tab or click <strong class="text-goldlight">View</strong> on any PDF in this tab's list to render it here.</p>
+          </div>
+          <iframe
+            id="tab-pdf-viewer-frame"
+            title="Isolated Tab PDF Viewer"
+            class="hidden w-full h-[500px] sm:h-[620px] rounded-xl border border-slate-800 bg-slate-950"
+          ></iframe>
         </div>
       </div>
     </section>
@@ -776,7 +770,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Completion state, bookmarks, personal chapter notes, and calculator presets are persisted in <code class="text-goldlight">localStorage</code>.
+            Completion state, bookmarks, personal chapter notes, per-tab PDF metadata, and calculator presets are persisted in <code class="text-goldlight">localStorage</code>, while PDF binary blobs are stored per tab in <code class="text-goldlight">IndexedDB</code>.
           </p>
         </div>
 
@@ -804,7 +798,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (19 TABS, 190 CHAPTERS, CALCULATORS, AI, PWA)     -->
+  <!-- APPLICATION LOGIC (19 TABS, PER-TAB PDFS, CALCULATORS, AI, PWA)     -->
   <!-- ===================================================================== -->
   <script>
     /**
@@ -1131,7 +1125,7 @@
     };
 
     /**
-     * 2. 19 TABS × 10 SEQUENTIAL CHAPTERS (CHAPTERS 1 TO 190)
+     * 2. 19 SEQUENTIAL TABS × 10 CHAPTERS (CHAPTERS 1 TO 190)
      */
     const TABS_META = [
       { tab: 1, start: 1, end: 10, section: "Resuscitation & Airway", title: "Resuscitation, Airway & Initial Trauma", desc: "Sequential Chapters 1–10: Airway management, mechanical ventilation, initial trauma care, and core resuscitation." },
@@ -1154,8 +1148,6 @@
       { tab: 18, start: 171, end: 180, section: "Acid-Base & EBM", title: "Acid-Base Disorders & EBM", desc: "Sequential Chapters 171–180: Acid-base formulas (Anion Gap, Winter's formula) and EBM (ARR, NNT)." },
       { tab: 19, start: 181, end: 190, section: "Specialty & Practice", title: "Specialty & Practice (181–190)", desc: "Sequential Chapters 181–190: Concluding chapters of the 190-chapter study sequence." }
     ];
-
-    const PDF_LIBRARY_TAB_ID = "pdf_library";
 
     function buildChapters1To190() {
       const list = [];
@@ -1203,9 +1195,9 @@
     const CHAPTERS = buildChapters1To190();
 
     /**
-     * 3. PERSISTENT STATE (localStorage)
+     * 3. PERSISTENT STATE (localStorage) — SCOPED PER TAB FOR PDFs
      */
-    const STORAGE_KEY = "rosens_em_10th_pwa_en_v1";
+    const STORAGE_KEY = "rosens_em_10th_pwa_en_v2";
 
     const defaultState = {
       activeTab: 1,
@@ -1214,8 +1206,10 @@
       completed: [],
       bookmarks: [],
       notes: {},
-      pdfMeta: [], // Array of { id, name, size, addedAt }
-      chapterPdfLinks: {}, // Map of chNum -> { pdfId, page }
+      // Per-tab isolated PDF metadata: { [tabNumber]: [ { id, tabId, name, size, addedAt } ] }
+      tabPdfMeta: {},
+      // Per-tab isolated chapter PDF links: { [chNum]: { tabId, pdfId, page } }
+      chapterPdfLinks: {},
       calc: {
         weight: 70,
         sex: "male",
@@ -1236,19 +1230,39 @@
       return JSON.parse(JSON.stringify(defaultState));
     }
 
+    function normalizeTabPdfMeta(rawMeta) {
+      const clean = {};
+      if (!rawMeta || typeof rawMeta !== "object") return clean;
+      for (let t = 1; t <= 19; t++) {
+        const list = Array.isArray(rawMeta[t]) ? rawMeta[t] : Array.isArray(rawMeta[String(t)]) ? rawMeta[String(t)] : [];
+        clean[t] = list
+          .filter((item) => item && typeof item.id === "string" && typeof item.name === "string")
+          .map((item) => ({
+            id: item.id,
+            tabId: t,
+            name: item.name,
+            size: Number(item.size) || 0,
+            addedAt: item.addedAt || new Date().toISOString()
+          }));
+      }
+      return clean;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefaultState();
         const parsed = JSON.parse(raw);
         const base = cloneDefaultState();
+        const tabNum = Math.min(19, Math.max(1, Number(parsed.activeTab) || 1));
         return {
           ...base,
           ...parsed,
+          activeTab: tabNum,
           completed: Array.isArray(parsed.completed) ? parsed.completed : [],
           bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
           notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
-          pdfMeta: Array.isArray(parsed.pdfMeta) ? parsed.pdfMeta : [],
+          tabPdfMeta: normalizeTabPdfMeta(parsed.tabPdfMeta),
           chapterPdfLinks: parsed.chapterPdfLinks && typeof parsed.chapterPdfLinks === "object" ? parsed.chapterPdfLinks : {},
           calc: {
             ...base.calc,
@@ -1288,7 +1302,7 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(8px)";
         setTimeout(() => el.remove(), 300);
-      }, 3000);
+      }, 3200);
     }
 
     function escapeHtml(value) {
@@ -1301,63 +1315,125 @@
     }
 
     /**
-     * INDEXEDDB PERSISTENT PDF BLOB STORAGE
+     * 4. PER-TAB ISOLATED INDEXEDDB PDF STORAGE & VIEWER WINDOW
      */
-    const PDF_DB_NAME = "rosens_em_10th_pdf_db_v1";
-    const PDF_STORE_NAME = "pdfs";
-    let activePdfObjectUrl = null;
-    let currentViewedPdfId = null;
-    let currentViewedPage = 1;
+    const PDF_DB_NAME = "rosens_em_10th_tab_pdf_db_v2";
+    const PDF_STORE_NAME = "tab_pdfs";
+
+    // Per-tab active viewer state: { [tabNum]: { pdfId, page, objectUrl, fallbackUrl, visible } }
+    const tabViewerSessions = {};
+
+    function getTabViewerSession(tabNum) {
+      if (!tabViewerSessions[tabNum]) {
+        tabViewerSessions[tabNum] = {
+          pdfId: null,
+          page: 1,
+          objectUrl: null,
+          fallbackUrl: null,
+          visible: true
+        };
+      }
+      return tabViewerSessions[tabNum];
+    }
+
+    function revokeSessionUrls(session) {
+      if (session.objectUrl) {
+        try {
+          URL.revokeObjectURL(session.objectUrl);
+        } catch (_) {
+          // Ignore revoke errors
+        }
+        session.objectUrl = null;
+      }
+      session.fallbackUrl = null;
+    }
 
     function openPdfDb() {
       return new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) {
-          reject(new Error("IndexedDB not supported"));
+          reject(new Error("IndexedDB is not supported in this browser."));
           return;
         }
-        const req = indexedDB.open(PDF_DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
-            db.createObjectStore(PDF_STORE_NAME, { keyPath: "id" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB"));
+        try {
+          const req = indexedDB.open(PDF_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
+              const store = db.createObjectStore(PDF_STORE_NAME, { keyPath: "id" });
+              store.createIndex("by_tab", "tabId", { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB."));
+          req.onblocked = () => reject(new Error("IndexedDB open request was blocked by another tab."));
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
-    async function savePdfBlobToDb(id, name, fileOrBlob) {
+    async function saveTabPdfToDb(tabId, pdfId, name, fileOrBlob) {
       const db = await openPdfDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(PDF_STORE_NAME, "readwrite");
-        const store = tx.objectStore(PDF_STORE_NAME);
-        store.put({ id, name, blob: fileOrBlob, savedAt: Date.now() });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Failed to save PDF blob"));
+        try {
+          const tx = db.transaction(PDF_STORE_NAME, "readwrite");
+          const store = tx.objectStore(PDF_STORE_NAME);
+          store.put({
+            id: pdfId,
+            tabId: Number(tabId),
+            name,
+            blob: fileOrBlob,
+            savedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error("Failed to write PDF to IndexedDB."));
+          tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted (storage quota may be full)."));
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
-    async function getPdfRecordFromDb(id) {
+    async function getTabPdfFromDb(pdfId) {
       const db = await openPdfDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(PDF_STORE_NAME, "readonly");
-        const store = tx.objectStore(PDF_STORE_NAME);
-        const req = store.get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error || new Error("Failed to read PDF blob"));
+        try {
+          const tx = db.transaction(PDF_STORE_NAME, "readonly");
+          const store = tx.objectStore(PDF_STORE_NAME);
+          const req = store.get(pdfId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error || new Error("Failed to read PDF from IndexedDB."));
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
-    async function deletePdfRecordFromDb(id) {
+    async function deleteTabPdfFromDb(pdfId) {
       const db = await openPdfDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(PDF_STORE_NAME, "readwrite");
-        const store = tx.objectStore(PDF_STORE_NAME);
-        store.delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Failed to delete PDF blob"));
+        try {
+          const tx = db.transaction(PDF_STORE_NAME, "readwrite");
+          const store = tx.objectStore(PDF_STORE_NAME);
+          store.delete(pdfId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error("Failed to delete PDF from IndexedDB."));
+        } catch (err) {
+          reject(err);
+        }
       });
+    }
+
+    function createBlobUrlWithFallback(blob) {
+      try {
+        const primaryUrl = URL.createObjectURL(blob);
+        const fallbackBlob = new Blob([blob], { type: "application/pdf" });
+        const fallbackUrl = URL.createObjectURL(fallbackBlob);
+        return { primaryUrl, fallbackUrl };
+      } catch (err) {
+        console.warn("Blob URL creation error:", err);
+        return { primaryUrl: null, fallbackUrl: null };
+      }
     }
 
     function formatFileSize(bytes) {
@@ -1366,204 +1442,263 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    async function handlePdfFilesUpload(fileList) {
-      const files = Array.from(fileList || []).filter(
+    function getTotalPdfCountAcrossTabs() {
+      let total = 0;
+      for (let t = 1; t <= 19; t++) {
+        total += (state.tabPdfMeta[t] || []).length;
+      }
+      return total;
+    }
+
+    async function handleTabPdfUpload(tabId, fileList) {
+      const targetTab = Math.min(19, Math.max(1, Number(tabId) || state.activeTab));
+      const allFiles = Array.from(fileList || []);
+      const pdfFiles = allFiles.filter(
         (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
       );
-      if (files.length === 0) {
-        showToast("Please select a valid PDF file (.pdf)", "warning");
+
+      if (pdfFiles.length === 0) {
+        showToast(`Tab ${targetTab}: Please select a valid PDF file (.pdf).`, "warning");
         return;
       }
 
-      let addedCount = 0;
-      let lastAddedId = null;
+      if (!Array.isArray(state.tabPdfMeta[targetTab])) {
+        state.tabPdfMeta[targetTab] = [];
+      }
 
-      for (const file of files) {
-        const id = `pdf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      let uploadedCount = 0;
+      let lastPdfId = null;
+
+      for (const file of pdfFiles) {
+        const pdfId = `tab_${targetTab}_pdf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         try {
-          await savePdfBlobToDb(id, file.name, file);
-          state.pdfMeta.unshift({
-            id,
+          await saveTabPdfToDb(targetTab, pdfId, file.name, file);
+          state.tabPdfMeta[targetTab].unshift({
+            id: pdfId,
+            tabId: targetTab,
             name: file.name,
             size: file.size,
             addedAt: new Date().toISOString()
           });
-          addedCount++;
-          lastAddedId = id;
+          uploadedCount++;
+          lastPdfId = pdfId;
         } catch (err) {
-          console.warn("Error saving PDF:", err);
-          showToast(`Could not save "${file.name}" in IndexedDB`, "warning");
+          console.warn(`Tab ${targetTab} PDF upload error for "${file.name}":`, err);
+          const msg = err && err.name === "QuotaExceededError"
+            ? `Storage quota exceeded while saving "${file.name}" to Tab ${targetTab}.`
+            : `Could not save "${file.name}" to Tab ${targetTab}: ${err && err.message ? err.message : "storage error"}`;
+          showToast(msg, "warning");
         }
       }
 
-      if (addedCount > 0) {
+      if (uploadedCount > 0) {
         saveState();
         renderCountsAndProgress();
-        renderPdfLibraryList();
-        showToast(`Saved ${addedCount} PDF file${addedCount > 1 ? "s" : ""} to PDF Library 📄`, "success");
-        if (lastAddedId) {
-          await openPdfInViewer(lastAddedId, 1, false);
+        renderTabsBar();
+        renderActiveTabBanner();
+        renderTabPdfSection();
+        showToast(`Uploaded ${uploadedCount} PDF${uploadedCount > 1 ? "s" : ""} strictly to Tab ${targetTab} 📄`, "success");
+        if (lastPdfId && state.activeTab === targetTab) {
+          await openTabPdfInViewer(targetTab, lastPdfId, 1);
         }
       }
     }
 
-    async function openPdfInViewer(pdfId, pageNum = 1, switchToPdfTab = true) {
-      const meta = state.pdfMeta.find((p) => p.id === pdfId);
+    async function openTabPdfInViewer(tabId, pdfId, pageNum = 1) {
+      const targetTab = Math.min(19, Math.max(1, Number(tabId) || state.activeTab));
+      const tabList = state.tabPdfMeta[targetTab] || [];
+      const meta = tabList.find((p) => p.id === pdfId);
+
       if (!meta) {
-        showToast("Selected PDF metadata not found", "warning");
+        showToast(`PDF not found in Tab ${targetTab}'s isolated library.`, "warning");
         return;
       }
 
       try {
-        const record = await getPdfRecordFromDb(pdfId);
+        const record = await getTabPdfFromDb(pdfId);
         if (!record || !record.blob) {
-          showToast("PDF file data not found in IndexedDB. Try re-uploading.", "warning");
+          showToast(`Stored PDF data missing for "${meta.name}" in Tab ${targetTab}. Please re-upload.`, "warning");
           return;
         }
 
-        if (switchToPdfTab) {
-          state.activeTab = PDF_LIBRARY_TAB_ID;
-          saveState();
-          renderWorkspace(false);
-        }
+        const session = getTabViewerSession(targetTab);
+        revokeSessionUrls(session);
 
-        if (activePdfObjectUrl) {
-          URL.revokeObjectURL(activePdfObjectUrl);
-          activePdfObjectUrl = null;
+        const { primaryUrl, fallbackUrl } = createBlobUrlWithFallback(record.blob);
+        if (!primaryUrl && !fallbackUrl) {
+          showToast(`Unable to create viewer URL for "${meta.name}".`, "warning");
+          return;
         }
 
         const safePage = Math.max(1, Number(pageNum) || 1);
-        activePdfObjectUrl = URL.createObjectURL(record.blob);
-        currentViewedPdfId = pdfId;
-        currentViewedPage = safePage;
+        session.pdfId = pdfId;
+        session.page = safePage;
+        session.objectUrl = primaryUrl;
+        session.fallbackUrl = fallbackUrl;
+        session.visible = true;
 
-        const targetUrl = `${activePdfObjectUrl}#page=${safePage}`;
-        const iframe = document.getElementById("pdf-viewer-iframe");
-        const placeholder = document.getElementById("pdf-viewer-placeholder");
-        const newTabLink = document.getElementById("btn-pdf-new-tab");
-        const jumpInput = document.getElementById("pdf-jump-page-input");
-
-        if (placeholder) placeholder.classList.add("hidden");
-        if (iframe) {
-          iframe.classList.remove("hidden");
-          iframe.src = targetUrl;
+        if (state.activeTab === targetTab) {
+          renderTabPdfSection();
         }
-        if (jumpInput) jumpInput.value = String(safePage);
-        if (newTabLink) {
-          newTabLink.href = targetUrl;
-          newTabLink.classList.remove("pointer-events-none", "opacity-50");
-        }
-
-        document.getElementById("pdf-viewer-title").textContent = `PDF Viewer Window — ${meta.name}`;
-        document.getElementById("pdf-viewer-meta").textContent = `${formatFileSize(meta.size)} • Viewing Page ${safePage} • Stored in IndexedDB`;
-        document.getElementById("pdf-viewer-panel")?.classList.remove("hidden");
-        renderPdfLibraryList();
       } catch (err) {
-        console.warn("Failed to open PDF in viewer:", err);
-        showToast("Unable to open PDF viewer", "warning");
+        console.warn(`Failed to open PDF in Tab ${targetTab} viewer:`, err);
+        showToast(`Error opening "${meta.name}" in Tab ${targetTab} viewer.`, "warning");
       }
     }
 
-    async function removeSavedPdf(pdfId) {
-      const meta = state.pdfMeta.find((p) => p.id === pdfId);
+    async function removeTabPdf(tabId, pdfId) {
+      const targetTab = Math.min(19, Math.max(1, Number(tabId) || state.activeTab));
+      const list = state.tabPdfMeta[targetTab] || [];
+      const meta = list.find((p) => p.id === pdfId);
+
       try {
-        await deletePdfRecordFromDb(pdfId);
+        await deleteTabPdfFromDb(pdfId);
       } catch (err) {
-        console.warn("Delete DB error:", err);
+        console.warn("Failed to delete PDF from IndexedDB:", err);
       }
 
-      state.pdfMeta = state.pdfMeta.filter((p) => p.id !== pdfId);
+      state.tabPdfMeta[targetTab] = list.filter((p) => p.id !== pdfId);
+
+      // Remove chapter links that pointed to this deleted PDF in this tab
       Object.keys(state.chapterPdfLinks).forEach((chKey) => {
-        if (state.chapterPdfLinks[chKey]?.pdfId === pdfId) {
+        const link = state.chapterPdfLinks[chKey];
+        if (link && link.pdfId === pdfId && Number(link.tabId) === targetTab) {
           delete state.chapterPdfLinks[chKey];
         }
       });
 
-      if (currentViewedPdfId === pdfId) {
-        currentViewedPdfId = null;
-        if (activePdfObjectUrl) {
-          URL.revokeObjectURL(activePdfObjectUrl);
-          activePdfObjectUrl = null;
-        }
-        const iframe = document.getElementById("pdf-viewer-iframe");
-        const placeholder = document.getElementById("pdf-viewer-placeholder");
-        const newTabLink = document.getElementById("btn-pdf-new-tab");
-        if (iframe) {
-          iframe.src = "";
-          iframe.classList.add("hidden");
-        }
-        if (placeholder) placeholder.classList.remove("hidden");
-        if (newTabLink) {
-          newTabLink.href = "#";
-          newTabLink.classList.add("pointer-events-none", "opacity-50");
-        }
-        document.getElementById("pdf-viewer-title").textContent = "PDF Viewer Window — No PDF Selected";
-        document.getElementById("pdf-viewer-meta").textContent = "Upload or select a saved PDF above to preview it here.";
+      const session = getTabViewerSession(targetTab);
+      if (session.pdfId === pdfId) {
+        session.pdfId = null;
+        session.page = 1;
+        revokeSessionUrls(session);
       }
 
       saveState();
       renderCountsAndProgress();
-      renderPdfLibraryList();
-      showToast(`Removed "${meta ? meta.name : "PDF"}"`, "info");
+      renderTabsBar();
+      renderActiveTabBanner();
+      renderTabPdfSection();
+      renderChaptersGrid(false);
+      showToast(`Removed "${meta ? meta.name : "PDF"}" from Tab ${targetTab}`, "info");
     }
 
-    function renderPdfLibraryList() {
-      const listEl = document.getElementById("pdf-library-list");
-      const countEl = document.getElementById("pdf-library-count");
-      if (!listEl) return;
+    function renderTabPdfSection() {
+      const tabNum = state.activeTab;
+      const tabMeta = TABS_META[tabNum - 1] || TABS_META[0];
+      const tabPdfs = state.tabPdfMeta[tabNum] || [];
+      const session = getTabViewerSession(tabNum);
 
-      if (countEl) countEl.textContent = String(state.pdfMeta.length);
+      document.getElementById("tab-pdf-badge").textContent = `${tabPdfs.length} PDF${tabPdfs.length === 1 ? "" : "s"} in Tab ${tabNum}`;
+      document.getElementById("tab-pdf-scope-pill").textContent = `Tab ${tabNum} PDFs Only`;
+      document.getElementById("tab-pdf-heading").textContent = `Tab ${tabNum} PDF Upload & Viewer Window (Chapters ${tabMeta.start}–${tabMeta.end})`;
+      document.getElementById("tab-pdf-upload-label").textContent = `Upload PDF for Tab ${tabNum}`;
+      document.getElementById("tab-pdf-dropzone-title").textContent = `Drop PDF file(s) here or click to upload exclusively to Tab ${tabNum}`;
+      document.getElementById("tab-pdf-code-id").textContent = String(tabNum);
+      document.getElementById("tab-pdf-list-label").textContent = `Saved PDFs in Tab ${tabNum} (${tabPdfs.length})`;
 
-      if (state.pdfMeta.length === 0) {
-        listEl.innerHTML = `
-          <div class="col-span-full bg-obsidian border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">
-            No PDFs saved yet. Use the upload zone above to add PDF files and keep them saved across reloads.
-          </div>
-        `;
-        return;
+      const listEl = document.getElementById("tab-pdf-list");
+      if (listEl) {
+        if (tabPdfs.length === 0) {
+          listEl.innerHTML = `
+            <div class="col-span-full bg-obsidian border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+              No PDFs uploaded to <strong class="text-goldlight">Tab ${tabNum}</strong> yet. Files uploaded in other tabs remain separate.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = tabPdfs.map((pdf) => {
+            const isActiveInTab = session.pdfId === pdf.id;
+            return `
+              <div class="bg-obsidian border ${isActiveInTab ? "border-gold" : "border-slate-800"} rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-0.5">
+                  <p class="font-display font-bold text-xs sm:text-sm text-white truncate" title="${escapeHtml(pdf.name)}">
+                    📄 ${escapeHtml(pdf.name)}
+                  </p>
+                  <p class="text-[11px] text-slate-400 tabular-nums">
+                    Tab ${tabNum} • ${formatFileSize(pdf.size)} ${isActiveInTab ? "• <span class='text-goldlight font-bold'>Viewing (p." + escapeHtml(session.page) + ")</span>" : ""}
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-tab-view-pdf="${escapeHtml(pdf.id)}" class="tab-view-pdf-btn px-3 py-1.5 rounded-xl bg-gold/20 hover:bg-gold/30 text-goldlight border border-gold/40 text-xs font-bold transition">
+                    View
+                  </button>
+                  <button type="button" data-tab-del-pdf="${escapeHtml(pdf.id)}" class="tab-del-pdf-btn px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition" title="Delete PDF from Tab ${tabNum}">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          listEl.querySelectorAll(".tab-view-pdf-btn").forEach((btn) => {
+            btn.addEventListener("click", () => openTabPdfInViewer(tabNum, btn.dataset.tabViewPdf, 1));
+          });
+
+          listEl.querySelectorAll(".tab-del-pdf-btn").forEach((btn) => {
+            btn.addEventListener("click", () => removeTabPdf(tabNum, btn.dataset.tabDelPdf));
+          });
+        }
       }
 
-      listEl.innerHTML = state.pdfMeta.map((pdf) => {
-        const isViewing = currentViewedPdfId === pdf.id;
-        return `
-          <div class="bg-obsidian border ${isViewing ? "border-gold" : "border-slate-800"} rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0 space-y-0.5">
-              <p class="font-display font-bold text-xs sm:text-sm text-white truncate" title="${escapeHtml(pdf.name)}">
-                📄 ${escapeHtml(pdf.name)}
-              </p>
-              <p class="text-[11px] text-slate-400 tabular-nums">
-                ${formatFileSize(pdf.size)} ${isViewing ? "• <span class='text-goldlight font-bold'>Currently Open</span>" : ""}
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-view-pdf="${escapeHtml(pdf.id)}" class="view-saved-pdf-btn px-3 py-1.5 rounded-xl bg-gold/20 hover:bg-gold/30 text-goldlight border border-gold/40 text-xs font-bold transition">
-                View
-              </button>
-              <button type="button" data-delete-pdf="${escapeHtml(pdf.id)}" class="delete-saved-pdf-btn px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition" title="Remove PDF">
-                🗑️
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      // Update Tab-Scoped Viewer Window
+      const viewerWindow = document.getElementById("tab-pdf-viewer-window");
+      const viewerTitle = document.getElementById("tab-pdf-viewer-title");
+      const viewerSubtitle = document.getElementById("tab-pdf-viewer-subtitle");
+      const pageInput = document.getElementById("tab-pdf-page-input");
+      const newTabLink = document.getElementById("btn-tab-pdf-new-tab");
+      const iframe = document.getElementById("tab-pdf-viewer-frame");
+      const emptyBox = document.getElementById("tab-pdf-viewer-empty");
 
-      listEl.querySelectorAll(".view-saved-pdf-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openPdfInViewer(btn.dataset.viewPdf, 1, false));
-      });
+      if (viewerWindow) {
+        viewerWindow.classList.toggle("hidden", !session.visible);
+      }
 
-      listEl.querySelectorAll(".delete-saved-pdf-btn").forEach((btn) => {
-        btn.addEventListener("click", () => removeSavedPdf(btn.dataset.deletePdf));
-      });
+      const activeMeta = session.pdfId ? tabPdfs.find((p) => p.id === session.pdfId) : null;
+      const baseUrl = session.objectUrl || session.fallbackUrl || "";
+
+      if (activeMeta && baseUrl) {
+        const pageUrl = `${baseUrl}#page=${session.page}`;
+        if (viewerTitle) viewerTitle.textContent = `Tab ${tabNum} PDF Viewer — ${activeMeta.name}`;
+        if (viewerSubtitle) viewerSubtitle.textContent = `Isolated to Tab ${tabNum} • ${formatFileSize(activeMeta.size)} • Page ${session.page}`;
+        if (pageInput) pageInput.value = String(session.page);
+        if (newTabLink) {
+          newTabLink.href = pageUrl;
+          newTabLink.classList.remove("pointer-events-none", "opacity-50");
+        }
+        if (emptyBox) emptyBox.classList.add("hidden");
+        if (iframe) {
+          iframe.classList.remove("hidden");
+          iframe.onerror = () => {
+            if (session.fallbackUrl && iframe.src !== `${session.fallbackUrl}#page=${session.page}`) {
+              iframe.src = `${session.fallbackUrl}#page=${session.page}`;
+            }
+          };
+          iframe.src = pageUrl;
+        }
+      } else {
+        if (viewerTitle) viewerTitle.textContent = `Tab ${tabNum} PDF Viewer Window — No PDF Selected`;
+        if (viewerSubtitle) viewerSubtitle.textContent = `Upload or select a PDF saved in Tab ${tabNum} to display it in this window.`;
+        if (pageInput) pageInput.value = "1";
+        if (newTabLink) {
+          newTabLink.href = "#";
+          newTabLink.classList.add("pointer-events-none", "opacity-50");
+        }
+        if (iframe) {
+          iframe.src = "";
+          iframe.classList.add("hidden");
+        }
+        if (emptyBox) emptyBox.classList.remove("hidden");
+      }
     }
 
     /**
-     * 4. RENDERING 19 TABS + PDF LIBRARY TAB & CHAPTER OVERVIEW CARDS
+     * 5. RENDERING 19 SEQUENTIAL TABS & CHAPTER OVERVIEW CARDS
      */
     function renderCountsAndProgress() {
       const completedCount = state.completed.length;
       const bookmarkedCount = state.bookmarks.length;
       const notesCount = Object.values(state.notes).filter((v) => String(v || "").trim().length > 0).length;
-      const pdfCount = state.pdfMeta.length;
+      const totalPdfCount = getTotalPdfCountAcrossTabs();
       const pct = Math.round((completedCount / 190) * 100);
 
       document.getElementById("global-progress-bar").style.width = `${pct}%`;
@@ -1571,16 +1706,14 @@
       document.getElementById("header-completed-count").textContent = String(completedCount);
       document.getElementById("header-bookmarked-count").textContent = String(bookmarkedCount);
       document.getElementById("header-notes-count").textContent = String(notesCount);
-      document.getElementById("header-pdf-count").textContent = String(pdfCount);
-      document.getElementById("header-pdf-count-strip").textContent = String(pdfCount);
+      document.getElementById("header-pdf-count-strip").textContent = String(totalPdfCount);
       document.getElementById("count-completed").textContent = String(completedCount);
       document.getElementById("count-bookmarked").textContent = String(bookmarkedCount);
       document.getElementById("count-has-notes").textContent = String(notesCount);
     }
 
     function renderActiveTabBanner() {
-      const tabIndex = typeof state.activeTab === "number" ? Math.min(19, Math.max(1, state.activeTab)) - 1 : 0;
-      const tabMeta = TABS_META[tabIndex] || TABS_META[0];
+      const tabMeta = TABS_META[state.activeTab - 1] || TABS_META[0];
       let doneInTab = 0;
       for (let ch = tabMeta.start; ch <= tabMeta.end; ch++) {
         if (state.completed.includes(ch)) doneInTab++;
@@ -1597,8 +1730,7 @@
     function getFilteredChapters() {
       const q = (state.searchQuery || "").trim().toLowerCase();
       const hasGlobalFilter = Boolean(q) || state.statusFilter !== "all";
-      const tabIndex = typeof state.activeTab === "number" ? Math.min(19, Math.max(1, state.activeTab)) - 1 : 0;
-      const tabMeta = TABS_META[tabIndex] || TABS_META[0];
+      const tabMeta = TABS_META[state.activeTab - 1] || TABS_META[0];
 
       const pool = hasGlobalFilter
         ? CHAPTERS
@@ -1688,7 +1820,7 @@
                     ${escapeHtml(ch.section)}
                   </span>
                   ${noteText ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">📝 Note Saved</span>` : ""}
-                  ${linkedPdf ? `<span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px] font-bold tabular-nums">📄 p.${escapeHtml(linkedPdf.page || 1)}</span>` : ""}
+                  ${linkedPdf ? `<span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px] font-bold tabular-nums">📄 Tab ${escapeHtml(linkedPdf.tabId || ch.tabNum)} p.${escapeHtml(linkedPdf.page || 1)}</span>` : ""}
                 </div>
                 <h4 class="font-display font-extrabold text-base sm:text-lg text-white">
                   ${escapeHtml(ch.title)}
@@ -1789,18 +1921,19 @@
       const bar = document.getElementById("tabs-bar");
       if (!bar) return;
 
-      const chapterTabButtons = TABS_META.map((t) => {
+      bar.innerHTML = TABS_META.map((t) => {
         const isActive = state.activeTab === t.tab;
         let doneInTab = 0;
         for (let ch = t.start; ch <= t.end; ch++) {
           if (state.completed.includes(ch)) doneInTab++;
         }
+        const pdfCountInTab = (state.tabPdfMeta[t.tab] || []).length;
 
         return `
           <button
             type="button"
             data-tab="${t.tab}"
-            class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl border text-left transition flex flex-col gap-0.5 min-w-[116px] ${
+            class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl border text-left transition flex flex-col gap-0.5 min-w-[120px] ${
               isActive
                 ? "bg-gradient-to-b from-gold/25 to-slatepanel text-goldlight border-gold shadow-goldglow"
                 : "bg-charcoal hover:bg-slatepanel text-slate-300 border-slate-800"
@@ -1812,36 +1945,18 @@
                 ${doneInTab}/10
               </span>
             </div>
-            <span class="text-[11px] text-slate-400 tabular-nums">Ch. ${t.start}–${t.end}</span>
+            <div class="flex items-center justify-between gap-1 text-[11px] text-slate-400 tabular-nums">
+              <span>Ch. ${t.start}–${t.end}</span>
+              <span class="${pdfCountInTab > 0 ? "text-purple-300 font-bold" : "text-slate-500"}">📄 ${pdfCountInTab}</span>
+            </div>
           </button>
         `;
       }).join("");
 
-      const isPdfTabActive = state.activeTab === PDF_LIBRARY_TAB_ID;
-      const pdfTabBtn = `
-        <button
-          type="button"
-          data-tab="${PDF_LIBRARY_TAB_ID}"
-          class="tab-btn shrink-0 px-4 py-2.5 rounded-xl border text-left transition flex flex-col gap-0.5 min-w-[136px] ${
-            isPdfTabActive
-              ? "bg-gradient-to-b from-gold/30 to-slatepanel text-goldlight border-gold shadow-goldglow"
-              : "bg-slatepanel/80 hover:bg-slatepanel text-goldlight border-gold/35"
-          }"
-        >
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="font-display font-extrabold text-xs">📄 PDF Library</span>
-            <span class="text-[11px] font-extrabold tabular-nums text-emerald-300">${state.pdfMeta.length}</span>
-          </div>
-          <span class="text-[11px] text-slate-300">Upload &amp; View PDFs</span>
-        </button>
-      `;
-
-      bar.innerHTML = chapterTabButtons + pdfTabBtn;
-
       bar.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const rawTab = btn.dataset.tab;
-          state.activeTab = rawTab === PDF_LIBRARY_TAB_ID ? PDF_LIBRARY_TAB_ID : Number(rawTab);
+          const nextTab = Math.min(19, Math.max(1, Number(btn.dataset.tab) || 1));
+          state.activeTab = nextTab;
           saveState();
           renderWorkspace(false);
         });
@@ -1851,24 +1966,8 @@
     function renderWorkspace(forceOpen = false) {
       renderCountsAndProgress();
       renderTabsBar();
-
-      const isPdfTab = state.activeTab === PDF_LIBRARY_TAB_ID;
-      const pdfWorkspace = document.getElementById("pdf-library-workspace");
-      const tabBanner = document.getElementById("tab-overview-card");
-      const chaptersGrid = document.getElementById("chapters-grid");
-
-      if (isPdfTab) {
-        pdfWorkspace?.classList.remove("hidden");
-        tabBanner?.classList.add("hidden");
-        chaptersGrid?.classList.add("hidden");
-        renderPdfLibraryList();
-        return;
-      }
-
-      pdfWorkspace?.classList.add("hidden");
-      tabBanner?.classList.remove("hidden");
-      chaptersGrid?.classList.remove("hidden");
       renderActiveTabBanner();
+      renderTabPdfSection();
       renderChaptersGrid(forceOpen);
     }
 
@@ -1901,7 +2000,7 @@
     }
 
     /**
-     * 5. CHAPTER STUDY MODAL (COMPLETION, BOOKMARK, OVERVIEW & PERSISTENT NOTES)
+     * 6. CHAPTER STUDY MODAL (COMPLETION, BOOKMARK, OVERVIEW, NOTES & PER-TAB PDF LINK)
      */
     let activeStudyChapterNum = 1;
 
@@ -1944,7 +2043,12 @@
       activeStudyChapterNum = Math.min(190, Math.max(1, chNum));
       const ch = CHAPTERS.find((c) => c.num === activeStudyChapterNum) || CHAPTERS[0];
       const savedNote = state.notes[ch.num] || "";
-      const linkedPdf = state.chapterPdfLinks[ch.num] || { pdfId: state.pdfMeta[0]?.id || "", page: 1 };
+      const chapterTabPdfs = state.tabPdfMeta[ch.tabNum] || [];
+      const linkedPdf = state.chapterPdfLinks[ch.num] || {
+        tabId: ch.tabNum,
+        pdfId: chapterTabPdfs[0]?.id || "",
+        page: 1
+      };
 
       syncStudyModalHeader();
 
@@ -1998,29 +2102,27 @@
           >${escapeHtml(savedNote)}</textarea>
         </div>
 
-        <!-- Linked PDF & Page Viewer Shortcut -->
+        <!-- Per-Tab Isolated PDF Viewer Shortcut for This Chapter -->
         <div class="bg-obsidian border border-gold/25 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="font-display font-bold text-sm text-goldlight">
-              📄 Link Saved PDF &amp; Page for Chapter ${ch.num}
+              📄 Tab ${ch.tabNum} PDF Viewer for Chapter ${ch.num}
             </h3>
-            <button type="button" id="modal-go-pdf-library" class="text-xs font-bold text-sky-300 hover:underline">
-              Open PDF Library Tab →
-            </button>
+            <span class="text-xs text-slate-400">Scoped exclusively to Tab ${ch.tabNum}</span>
           </div>
           ${
-            state.pdfMeta.length === 0
-              ? `<p class="text-xs text-slate-400">No PDFs uploaded yet. Go to the <strong class="text-goldlight">PDF Library</strong> tab to upload a PDF first.</p>`
+            chapterTabPdfs.length === 0
+              ? `<p class="text-xs text-slate-400">No PDFs uploaded to <strong class="text-goldlight">Tab ${ch.tabNum}</strong> yet. Close this modal and upload a PDF in Tab ${ch.tabNum}'s PDF upload section.</p>`
               : `<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                   <select id="modal-chapter-pdf-select" class="flex-1 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
-                    ${state.pdfMeta.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === linkedPdf.pdfId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+                    ${chapterTabPdfs.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === linkedPdf.pdfId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
                   </select>
                   <div class="flex items-center gap-1.5">
                     <label for="modal-chapter-pdf-page" class="text-xs text-slate-300 font-bold">Page:</label>
                     <input id="modal-chapter-pdf-page" type="number" min="1" value="${escapeHtml(linkedPdf.page || 1)}" class="w-20 bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-2.5 py-2 text-xs sm:text-sm text-white tabular-nums outline-none" />
                   </div>
                   <button type="button" id="modal-open-linked-pdf" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold to-goldlight text-obsidian font-extrabold text-xs sm:text-sm hover:brightness-105 transition shrink-0">
-                    Open in PDF Viewer
+                    Open in Tab ${ch.tabNum} Viewer
                   </button>
                 </div>`
           }
@@ -2042,28 +2144,23 @@
         }
       });
 
-      document.getElementById("modal-go-pdf-library")?.addEventListener("click", () => {
-        document.getElementById("chapter-study-modal")?.classList.add("hidden");
-        state.activeTab = PDF_LIBRARY_TAB_ID;
-        saveState();
-        renderWorkspace(false);
-      });
-
       document.getElementById("modal-open-linked-pdf")?.addEventListener("click", async () => {
         const selId = document.getElementById("modal-chapter-pdf-select")?.value;
         const pageVal = Math.max(1, Number(document.getElementById("modal-chapter-pdf-page")?.value) || 1);
         if (!selId) return;
-        state.chapterPdfLinks[ch.num] = { pdfId: selId, page: pageVal };
+        state.chapterPdfLinks[ch.num] = { tabId: ch.tabNum, pdfId: selId, page: pageVal };
+        state.activeTab = ch.tabNum;
         saveState();
         document.getElementById("chapter-study-modal")?.classList.add("hidden");
-        await openPdfInViewer(selId, pageVal, true);
+        renderWorkspace(false);
+        await openTabPdfInViewer(ch.tabNum, selId, pageVal);
       });
 
       document.getElementById("chapter-study-modal")?.classList.remove("hidden");
     }
 
     /**
-     * 6. MEDICATION DOSING & CLINICAL FORMULA CALCULATORS
+     * 7. MEDICATION DOSING & CLINICAL FORMULA CALCULATORS
      */
     function calcDevineIbw(sex, heightCm) {
       const inchesOver5Ft = Math.max(0, (heightCm - 152.4) / 2.54);
@@ -2293,7 +2390,7 @@
     }
 
     /**
-     * 7. GROUNDED FILE AI ASSISTANT (LOCAL 190-CHAPTER KB + NOTES + OPTIONAL GEMINI)
+     * 8. GROUNDED FILE AI ASSISTANT (LOCAL 190-CHAPTER KB + NOTES + OPTIONAL GEMINI)
      */
     function buildGroundedContext(query) {
       const q = query.trim().toLowerCase();
@@ -2428,26 +2525,26 @@
     }
 
     /**
-     * 8. PWA SERVICE WORKER & EVENT BINDINGS
+     * 9. PWA SERVICE WORKER & EVENT BINDINGS
      */
     function initServiceWorkerSafely() {
       const badge = document.getElementById("sw-status-badge");
       if (!("serviceWorker" in navigator)) {
-        if (badge) badge.textContent = "localStorage active";
+        if (badge) badge.textContent = "localStorage & IndexedDB active";
         return;
       }
 
       const protocol = window.location.protocol;
       if (protocol !== "http:" && protocol !== "https:") {
         if (badge) {
-          badge.textContent = `Preview (${protocol}) • localStorage active`;
+          badge.textContent = `Preview (${protocol}) • localStorage & IndexedDB active`;
           badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30";
         }
         return;
       }
 
       const swSource = `
-        const CACHE_NAME = 'rosens-em-10th-en-v1';
+        const CACHE_NAME = 'rosens-em-10th-en-v2';
         self.addEventListener('install', (e) => {
           self.skipWaiting();
           e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
@@ -2483,7 +2580,7 @@
           })
           .catch((err) => {
             console.warn("Service Worker registration fallback:", err);
-            if (badge) badge.textContent = "localStorage active";
+            if (badge) badge.textContent = "localStorage & IndexedDB active";
           })
           .finally(() => URL.revokeObjectURL(swUrl));
       } catch (err) {
@@ -2539,6 +2636,67 @@
         saveState();
         renderWorkspace(false);
         showToast(`Completed Tab ${tabMeta.tab} (Chapters ${tabMeta.start}–${tabMeta.end}) ✅`, "success");
+      });
+
+      // Per-tab isolated PDF upload, dropzone & viewer controls
+      const tabPdfInput = document.getElementById("tab-pdf-file-input");
+      tabPdfInput?.addEventListener("change", (e) => {
+        const currentTab = state.activeTab;
+        if (e.target.files && e.target.files.length > 0) {
+          handleTabPdfUpload(currentTab, e.target.files);
+          e.target.value = "";
+        }
+      });
+
+      const tabPdfDropzone = document.getElementById("tab-pdf-dropzone");
+      tabPdfDropzone?.addEventListener("click", (e) => {
+        if (e.target.closest("label")) return;
+        tabPdfInput?.click();
+      });
+      tabPdfDropzone?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          tabPdfInput?.click();
+        }
+      });
+      tabPdfDropzone?.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        tabPdfDropzone.classList.add("border-gold", "bg-slatepanel/50");
+      });
+      tabPdfDropzone?.addEventListener("dragleave", () => {
+        tabPdfDropzone.classList.remove("border-gold", "bg-slatepanel/50");
+      });
+      tabPdfDropzone?.addEventListener("drop", (e) => {
+        e.preventDefault();
+        tabPdfDropzone.classList.remove("border-gold", "bg-slatepanel/50");
+        const currentTab = state.activeTab;
+        if (e.dataTransfer?.files?.length) {
+          handleTabPdfUpload(currentTab, e.dataTransfer.files);
+        }
+      });
+
+      document.getElementById("btn-toggle-tab-pdf-viewer")?.addEventListener("click", () => {
+        const session = getTabViewerSession(state.activeTab);
+        session.visible = !session.visible;
+        renderTabPdfSection();
+      });
+
+      document.getElementById("btn-tab-pdf-go-page")?.addEventListener("click", async () => {
+        const session = getTabViewerSession(state.activeTab);
+        if (!session.pdfId) {
+          showToast(`Select or upload a PDF in Tab ${state.activeTab} first.`, "warning");
+          return;
+        }
+        const page = Math.max(1, Number(document.getElementById("tab-pdf-page-input")?.value) || 1);
+        await openTabPdfInViewer(state.activeTab, session.pdfId, page);
+      });
+
+      document.getElementById("btn-tab-pdf-clear-view")?.addEventListener("click", () => {
+        const session = getTabViewerSession(state.activeTab);
+        session.pdfId = null;
+        session.page = 1;
+        revokeSessionUrls(session);
+        renderTabPdfSection();
       });
 
       // Search & status filters
@@ -2664,49 +2822,11 @@
         if (e.target === aiModal) aiModal.classList.add("hidden");
       });
 
-      // PDF Library button & file upload / drag-and-drop / viewer bindings
-      document.getElementById("btn-open-pdf-library")?.addEventListener("click", () => {
-        state.activeTab = PDF_LIBRARY_TAB_ID;
-        saveState();
-        renderWorkspace(false);
-      });
-
-      const pdfFilePicker = document.getElementById("pdf-file-picker");
-      pdfFilePicker?.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          handlePdfFilesUpload(e.target.files);
-          e.target.value = "";
-        }
-      });
-
-      const pdfDropzone = document.getElementById("pdf-dropzone");
-      pdfDropzone?.addEventListener("click", (e) => {
-        if (e.target.closest("label")) return;
-        pdfFilePicker?.click();
-      });
-      pdfDropzone?.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        pdfDropzone.classList.add("border-gold", "bg-slatepanel/40");
-      });
-      pdfDropzone?.addEventListener("dragleave", () => {
-        pdfDropzone.classList.remove("border-gold", "bg-slatepanel/40");
-      });
-      pdfDropzone?.addEventListener("drop", (e) => {
-        e.preventDefault();
-        pdfDropzone.classList.remove("border-gold", "bg-slatepanel/40");
-        if (e.dataTransfer?.files?.length) {
-          handlePdfFilesUpload(e.dataTransfer.files);
-        }
-      });
-
-      document.getElementById("btn-pdf-jump-page")?.addEventListener("click", async () => {
-        if (!currentViewedPdfId) return;
-        const page = Math.max(1, Number(document.getElementById("pdf-jump-page-input")?.value) || 1);
-        await openPdfInViewer(currentViewedPdfId, page, false);
-      });
-
-      document.getElementById("btn-pdf-close-viewer")?.addEventListener("click", () => {
-        document.getElementById("pdf-viewer-panel")?.classList.add("hidden");
+      document.querySelectorAll(".ai-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const p = chip.dataset.prompt || "";
+          if (p) openAiWithPrompt(p);
+        });
       });
 
       document.getElementById("ai-chat-form")?.addEventListener("submit", (e) => {
@@ -2768,9 +2888,12 @@
             state = {
               ...base,
               ...imported,
+              activeTab: Math.min(19, Math.max(1, Number(imported.activeTab) || 1)),
               completed: Array.isArray(imported.completed) ? imported.completed : [],
               bookmarks: Array.isArray(imported.bookmarks) ? imported.bookmarks : [],
               notes: imported.notes && typeof imported.notes === "object" ? imported.notes : {},
+              tabPdfMeta: normalizeTabPdfMeta(imported.tabPdfMeta),
+              chapterPdfLinks: imported.chapterPdfLinks && typeof imported.chapterPdfLinks === "object" ? imported.chapterPdfLinks : {},
               calc: { ...base.calc, ...(imported.calc || {}) }
             };
             saveState();
@@ -2785,6 +2908,7 @@
       });
 
       document.getElementById("btn-reset-all-data")?.addEventListener("click", () => {
+        Object.keys(tabViewerSessions).forEach((k) => revokeSessionUrls(tabViewerSessions[k]));
         state = cloneDefaultState();
         saveState();
         renderWorkspace(false);
