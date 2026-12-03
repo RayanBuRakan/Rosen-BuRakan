@@ -158,9 +158,9 @@
   <!-- Toast Banner Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:right-6 sm:max-w-md z-[70] pointer-events-none flex flex-col gap-2" aria-live="polite"></div>
 
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-40 bg-charcoal/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Top Auto-Hiding Header (Hides smoothly while scrolling down for full-screen reading) -->
+  <header id="main-app-header" class="sticky top-0 z-40 bg-charcoal/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg transition-transform duration-300 ease-out will-change-transform no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-goldlight via-gold to-golddark text-obsidian font-display font-extrabold flex items-center justify-center shadow-goldglow shrink-0 text-base">
           R10
@@ -202,9 +202,9 @@
       </div>
     </div>
 
-    <!-- Global Study Progress Strip -->
+    <!-- Global Study Progress Strip (Compact single-row scroll on mobile) -->
     <div class="bg-obsidian/90 border-t border-slate-800/70">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 sm:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 text-[11px] sm:text-xs">
         <div class="flex items-center gap-3 flex-1 min-w-[220px]">
           <span class="text-slate-400 shrink-0">Study Progress:</span>
           <div class="flex-1 h-2.5 bg-slatepanel rounded-full overflow-hidden border border-slate-800">
@@ -213,7 +213,7 @@
           <span id="global-progress-text" class="font-bold text-goldlight tabular-nums shrink-0">0 / 190 (0%)</span>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap tabular-nums">
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap custom-scroll pb-0.5 sm:pb-0 tabular-nums shrink-0">
           <span class="px-2.5 py-1 rounded-lg bg-slatepanel text-emerald-300 border border-emerald-500/25 font-semibold">
             ✅ Completed: <strong id="header-completed-count">0</strong>
           </span>
@@ -3670,6 +3670,23 @@
         deferredInstall = null;
         installBtn.classList.add("hidden");
       });
+
+
+      // Auto-hide top header frame when scrolling down, reappear when scrolling up
+      const appHeader = document.getElementById("main-app-header");
+      let lastScrollY = window.scrollY || 0;
+      window.addEventListener("scroll", () => {
+        if (!appHeader) return;
+        const currentScrollY = window.scrollY || 0;
+        if (currentScrollY <= 40) {
+          appHeader.classList.remove("-translate-y-full");
+        } else if (currentScrollY > lastScrollY + 6) {
+          appHeader.classList.add("-translate-y-full");
+        } else if (currentScrollY < lastScrollY - 6) {
+          appHeader.classList.remove("-translate-y-full");
+        }
+        lastScrollY = currentScrollY;
+      }, { passive: true });
 
       initServiceWorkerSafely();
     }
