@@ -50,7 +50,8 @@
         "tabId": 5,
         "name": "50.pdf",
         "size": 3119138,
-        "addedAt": "2026-12-03T20:45:15.415Z"
+        "repoPath": "pdfs/tab-5/tab_5_pdf_1796330715392_hwbgj1_50.pdf",
+        "addedAt": "2026-12-03T20:54:09.536Z"
       }
     ],
     "6": [
@@ -99,5 +100,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:54:09.223Z"
+  "syncedAt": "2026-12-03T20:54:15.168Z"
 }
