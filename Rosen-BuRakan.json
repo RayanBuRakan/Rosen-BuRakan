@@ -1,65 +1,17 @@
 {
-  "activeTab": 6,
+  "activeTab": 1,
   "searchQuery": "",
   "statusFilter": "all",
   "completed": [],
   "bookmarks": [],
   "notes": {},
   "tabPdfMeta": {
-    "1": [
-      {
-        "id": "tab_1_pdf_1796330479742_jhmm3n",
-        "tabId": 1,
-        "name": "1-10.pdf",
-        "size": 3119245,
-        "addedAt": "2026-12-03T20:41:19.768Z"
-      }
-    ],
-    "2": [
-      {
-        "id": "tab_2_pdf_1796330500158_bt3b9f",
-        "tabId": 2,
-        "name": "20.pdf",
-        "size": 3119246,
-        "addedAt": "2026-12-03T20:41:40.175Z"
-      }
-    ],
-    "3": [
-      {
-        "id": "tab_3_pdf_1796330507100_3oojtn",
-        "tabId": 3,
-        "name": "30.pdf",
-        "size": 3119192,
-        "addedAt": "2026-12-03T20:41:47.126Z"
-      }
-    ],
-    "4": [
-      {
-        "id": "tab_4_pdf_1796330512406_detysc",
-        "tabId": 4,
-        "name": "40.pdf",
-        "size": 3119174,
-        "addedAt": "2026-12-03T20:41:52.432Z"
-      }
-    ],
-    "5": [
-      {
-        "id": "tab_5_pdf_1796330517553_nnqy6o",
-        "tabId": 5,
-        "name": "50.pdf",
-        "size": 3119138,
-        "addedAt": "2026-12-03T20:41:57.575Z"
-      }
-    ],
-    "6": [
-      {
-        "id": "tab_6_pdf_1796330521758_e07dkv",
-        "tabId": 6,
-        "name": "60.pdf",
-        "size": 3119120,
-        "addedAt": "2026-12-03T20:42:01.786Z"
-      }
-    ],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
     "7": [],
     "8": [],
     "9": [],
@@ -76,11 +28,11 @@
   },
   "chapterPdfLinks": {},
   "calc": {
-    "weight": 70,
+    "weight": 85,
     "sex": "male",
-    "height": 175,
+    "height": 170,
     "tbsa": 25,
-    "category": "seizure",
+    "category": "endocrine_anaph_id_la",
     "abNa": 136,
     "abCl": 100,
     "abHco3": 14,
@@ -97,5 +49,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:42:09.594Z"
+  "syncedAt": "2026-12-03T20:43:21.297Z"
 }
