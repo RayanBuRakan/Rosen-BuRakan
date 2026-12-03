@@ -1,5 +1,5 @@
 {
-  "activeTab": 1,
+  "activeTab": 2,
   "searchQuery": "",
   "statusFilter": "all",
   "completed": [],
@@ -12,7 +12,8 @@
         "tabId": 1,
         "name": "1-10.pdf",
         "size": 3119245,
-        "addedAt": "2026-12-03T20:44:59.720Z"
+        "repoPath": "pdfs/tab-1/tab_1_pdf_1796330699677_ojtqav_1-10.pdf",
+        "addedAt": "2026-12-03T20:53:25.845Z"
       }
     ],
     "2": [
@@ -97,5 +98,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:53:16.781Z"
+  "syncedAt": "2026-12-03T20:53:33.621Z"
 }
