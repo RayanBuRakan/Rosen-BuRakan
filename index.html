@@ -227,7 +227,7 @@
             📄 Total PDFs: <strong id="header-pdf-count-strip">0</strong>
           </span>
           <span id="header-gh-pill" class="px-2.5 py-1 rounded-lg bg-slatepanel text-amber-300 border border-amber-500/25 font-semibold cursor-pointer" title="Open Settings to configure GitHub JSON autosave">
-            🐙 JSON: Rosen-BuRakan
+            🐙 JSON: Rosen-BuRakan.json
           </span>
         </div>
       </div>
@@ -743,7 +743,7 @@
       </div>
 
       <div class="p-5 overflow-y-auto custom-scroll space-y-5 text-sm">
-        <!-- GitHub Contents API Autosave (JSON State Path: Rosen-BuRakan) -->
+        <!-- GitHub Contents API Autosave (JSON State Path: Rosen-BuRakan.json) -->
         <div class="bg-obsidian border border-gold/30 rounded-xl p-4 space-y-3">
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -753,7 +753,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Automatically saves your JSON study state, notes, and per-tab PDF metadata via the GitHub Contents API (GET current SHA, then PUT base64 UTF-8 JSON) to path <code class="text-goldlight">Rosen-BuRakan</code>. Raw PDF binary blobs remain in IndexedDB offline.
+              Automatically saves your JSON study state, notes, and per-tab PDF metadata via the GitHub Contents API (GET current SHA, then PUT base64 UTF-8 JSON) to path <code id="gh-path-desc-code" class="text-goldlight">Rosen-BuRakan.json</code>. Raw PDF binary blobs remain in IndexedDB offline.
             </p>
           </div>
 
@@ -772,7 +772,7 @@
             </div>
             <div>
               <label for="gh-path-input" class="block font-bold text-slate-300 mb-1">JSON State File Path</label>
-              <input id="gh-path-input" type="text" value="Rosen-BuRakan" placeholder="Rosen-BuRakan" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
+              <input id="gh-path-input" type="text" value="Rosen-BuRakan.json" placeholder="Rosen-BuRakan.json" class="w-full bg-charcoal border border-slate-700 focus:border-gold rounded-xl px-3 py-2 text-white outline-none" />
             </div>
             <div>
               <label for="gh-debounce-input" class="block font-bold text-slate-300 mb-1">Debounce Interval (seconds)</label>
@@ -1272,6 +1272,17 @@
      * 3. PERSISTENT STATE (localStorage + GitHub Contents API JSON Autosave)
      */
     const STORAGE_KEY = "rosens_em_10th_pwa_en_v2";
+    const DEFAULT_GH_PATH = "Rosen-BuRakan.json";
+
+    function normalizeGitHubFilePath(rawPath) {
+      const cleaned = String(rawPath || "")
+        .trim()
+        .replace(/^\/+|\/+$/g, "");
+      if (!cleaned) return DEFAULT_GH_PATH;
+      if (cleaned === "Rosen-BuRakan") return DEFAULT_GH_PATH;
+      if (!cleaned.toLowerCase().endsWith(".json")) return `${cleaned}.json`;
+      return cleaned;
+    }
 
     const defaultState = {
       activeTab: 1,
@@ -1302,7 +1313,7 @@
         owner: "RayanBuRakan",
         repo: "Rosen-BuRakan",
         branch: "main",
-        filePath: "Rosen-BuRakan",
+        filePath: DEFAULT_GH_PATH,
         debounceSec: 6,
         autosaveEnabled: true,
         token: ""
@@ -1338,7 +1349,8 @@
         const parsed = JSON.parse(raw);
         const base = cloneDefaultState();
         const tabNum = Math.min(19, Math.max(1, Number(parsed.activeTab) || 1));
-        return {
+        const normalizedPath = normalizeGitHubFilePath(parsed.github && parsed.github.filePath);
+        const loaded = {
           ...base,
           ...parsed,
           activeTab: tabNum,
@@ -1354,12 +1366,18 @@
           github: {
             ...base.github,
             ...(parsed.github || {}),
-            owner: (parsed.github && parsed.github.owner) || "RayanBuRakan",
-            repo: (parsed.github && parsed.github.repo) || "Rosen-BuRakan",
-            branch: (parsed.github && parsed.github.branch) || "main",
-            filePath: (parsed.github && parsed.github.filePath) || "Rosen-BuRakan"
+            owner: ((parsed.github && parsed.github.owner) || "RayanBuRakan").trim() || "RayanBuRakan",
+            repo: ((parsed.github && parsed.github.repo) || "Rosen-BuRakan").trim() || "Rosen-BuRakan",
+            branch: ((parsed.github && parsed.github.branch) || "main").trim() || "main",
+            filePath: normalizedPath
           }
         };
+        if (parsed.github && parsed.github.filePath !== normalizedPath) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+          } catch (_) {}
+        }
+        return loaded;
       } catch (err) {
         console.warn("Failed to load state from localStorage:", err);
         return cloneDefaultState();
@@ -1404,7 +1422,7 @@
     }
 
     function encodeGitHubFilePath(filePath) {
-      return String(filePath || "Rosen-BuRakan")
+      return normalizeGitHubFilePath(filePath)
         .split("/")
         .map((s) => s.trim())
         .filter(Boolean)
@@ -1412,7 +1430,21 @@
         .join("/");
     }
 
-    function setGhStatusBadge(text, level = "warn") {
+    function buildGitHubHeaders(token, includeJsonContentType = false) {
+      const cleanToken = String(token || "").trim();
+      const authScheme = cleanToken.startsWith("ghp_") || cleanToken.startsWith("gho_") ? "token" : "Bearer";
+      const headers = {
+        Authorization: `${authScheme} ${cleanToken}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+      if (includeJsonContentType) {
+        headers["Content-Type"] = "application/json";
+      }
+      return headers;
+    }
+
+    function setGhStatusBadge(text, level = "warn", titleText = "") {
       const badge = document.getElementById("gh-sync-status-badge");
       const headerPill = document.getElementById("header-gh-pill");
       const styles = {
@@ -1428,10 +1460,12 @@
       if (badge) {
         badge.textContent = text;
         badge.className = styles[level] || styles.warn;
+        if (titleText) badge.title = titleText;
       }
       if (headerPill) {
         headerPill.textContent = text;
         headerPill.className = pillStyles[level] || pillStyles.warn;
+        if (titleText) headerPill.title = titleText;
       }
     }
 
@@ -1441,15 +1475,18 @@
       const repoEl = document.getElementById("gh-repo-input");
       const branchEl = document.getElementById("gh-branch-input");
       const pathEl = document.getElementById("gh-path-input");
+      const pathDescEl = document.getElementById("gh-path-desc-code");
       const debEl = document.getElementById("gh-debounce-input");
       const autoEl = document.getElementById("gh-autosave-enabled");
       const tokEl = document.getElementById("gh-token-input");
 
-      const filePath = gh.filePath || "Rosen-BuRakan";
+      const filePath = normalizeGitHubFilePath(gh.filePath);
+      gh.filePath = filePath;
       if (ownerEl) ownerEl.value = gh.owner || "RayanBuRakan";
       if (repoEl) repoEl.value = gh.repo || "Rosen-BuRakan";
       if (branchEl) branchEl.value = gh.branch || "main";
       if (pathEl) pathEl.value = filePath;
+      if (pathDescEl) pathDescEl.textContent = filePath;
       if (debEl) debEl.value = String(gh.debounceSec || 6);
       if (autoEl) autoEl.checked = gh.autosaveEnabled !== false;
       if (tokEl) tokEl.value = gh.token || "";
@@ -1461,16 +1498,44 @@
       }
     }
 
+    async function resolveGitHubBranch(owner, repo, preferredBranch, headers) {
+      const repoUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const repoRes = await fetch(repoUrl, { headers });
+      if (!repoRes.ok) {
+        const errBody = await repoRes.json().catch(() => ({}));
+        if (repoRes.status === 404) {
+          throw new Error(`Repository ${owner}/${repo} not found or token lacks Contents access (HTTP 404).`);
+        }
+        if (repoRes.status === 401 || repoRes.status === 403) {
+          throw new Error(errBody.message || `GitHub authentication/permission denied (HTTP ${repoRes.status}). Ensure token has Contents: Read & write.`);
+        }
+        throw new Error(errBody.message || `HTTP ${repoRes.status}`);
+      }
+      const repoInfo = await repoRes.json();
+      const defaultBranch = (repoInfo.default_branch || "main").trim();
+      if (!preferredBranch) return defaultBranch;
+
+      // Verify whether preferredBranch exists; if 404, fall back to the repo's default_branch
+      const branchUrl = `${repoUrl}/branches/${encodeURIComponent(preferredBranch)}`;
+      const brRes = await fetch(branchUrl, { headers });
+      if (brRes.ok) return preferredBranch;
+      if (brRes.status === 404 && defaultBranch && defaultBranch !== preferredBranch) {
+        return defaultBranch;
+      }
+      return preferredBranch;
+    }
+
     async function syncStateToGitHub(isSilent = false) {
       const gh = state.github || {};
       const token = (gh.token || "").trim();
       const owner = (gh.owner || "RayanBuRakan").trim();
       const repo = (gh.repo || "Rosen-BuRakan").trim();
-      const branch = (gh.branch || "main").trim();
-      const filePath = (gh.filePath || "Rosen-BuRakan").trim();
+      let branch = (gh.branch || "main").trim() || "main";
+      const filePath = normalizeGitHubFilePath(gh.filePath);
+      gh.filePath = filePath;
 
       if (!token || !owner || !repo || !filePath) {
-        setGhStatusBadge(`🐙 JSON: ${filePath || "Rosen-BuRakan"} (Auth Needed)`, "warn");
+        setGhStatusBadge(`🐙 JSON: ${filePath} (Auth Needed)`, "warn");
         if (!isSilent) showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
         return;
       }
@@ -1482,20 +1547,29 @@
       }
 
       setGhStatusBadge(`🐙 Syncing ${filePath}...`, "warn");
-      const encodedPath = encodeGitHubFilePath(filePath);
-      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json"
-      };
+      const headers = buildGitHubHeaders(token, true);
 
       try {
+        branch = await resolveGitHubBranch(owner, repo, branch, buildGitHubHeaders(token, false));
+        if (state.github && state.github.branch !== branch) {
+          state.github.branch = branch;
+          const branchEl = document.getElementById("gh-branch-input");
+          if (branchEl) branchEl.value = branch;
+          saveState(true);
+        }
+
+        const encodedPath = encodeGitHubFilePath(filePath);
+        const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
         let sha = "";
-        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
+          headers: buildGitHubHeaders(token, false)
+        });
         if (getRes.ok) {
           const existing = await getRes.json();
+          if (Array.isArray(existing)) {
+            throw new Error(`Path "${filePath}" is a directory in ${owner}/${repo}. Use a .json file name.`);
+          }
           sha = existing.sha || "";
         } else if (getRes.status !== 404) {
           const errBody = await getRes.json().catch(() => ({}));
@@ -1535,11 +1609,12 @@
         }
 
         const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setGhStatusBadge(`🐙 Synced: ${filePath} (${timeLabel})`, "ok");
-        if (!isSilent) showToast(`Synced JSON state to ${owner}/${repo}/${filePath} ✅`, "success");
+        setGhStatusBadge(`🐙 Synced: ${filePath} (${timeLabel})`, "ok", `Last synced to ${owner}/${repo}@${branch}:${filePath}`);
+        if (!isSilent) showToast(`Synced JSON state to ${owner}/${repo}/${filePath} (${branch}) ✅`, "success");
       } catch (err) {
-        setGhStatusBadge(`❌ GitHub Sync Error`, "err");
-        showToast(`GitHub sync error: ${err.message}`, "warning");
+        const detail = err && err.message ? err.message : "Unknown GitHub API error";
+        setGhStatusBadge(`❌ GitHub Sync Error`, "err", detail);
+        showToast(`GitHub sync error: ${detail}`, "warning");
       }
     }
 
@@ -1548,29 +1623,30 @@
       const token = (gh.token || "").trim();
       const owner = (gh.owner || "RayanBuRakan").trim();
       const repo = (gh.repo || "Rosen-BuRakan").trim();
-      const branch = (gh.branch || "main").trim();
-      const filePath = (gh.filePath || "Rosen-BuRakan").trim();
+      let branch = (gh.branch || "main").trim() || "main";
+      const filePath = normalizeGitHubFilePath(gh.filePath);
+      gh.filePath = filePath;
 
       if (!token || !owner || !repo || !filePath) {
-        setGhStatusBadge(`🐙 JSON: ${filePath || "Rosen-BuRakan"} (Auth Needed)`, "warn");
+        setGhStatusBadge(`🐙 JSON: ${filePath} (Auth Needed)`, "warn");
         showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
         return;
       }
 
       setGhStatusBadge(`🐙 Pulling ${filePath}...`, "warn");
-      const encodedPath = encodeGitHubFilePath(filePath);
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+      const headers = buildGitHubHeaders(token, false);
 
       try {
-        const res = await fetch(apiUrl, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28"
-          }
-        });
+        branch = await resolveGitHubBranch(owner, repo, branch, headers);
+        const encodedPath = encodeGitHubFilePath(filePath);
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+
+        const res = await fetch(apiUrl, { headers });
         if (!res.ok) {
           const errBody = await res.json().catch(() => ({}));
+          if (res.status === 404) {
+            throw new Error(`File "${filePath}" not found yet on branch "${branch}". Click "Sync Now to GitHub" first to create it.`);
+          }
           throw new Error(errBody.message || `HTTP ${res.status}`);
         }
         const data = await res.json();
@@ -1603,11 +1679,12 @@
         refreshGhSettingsUi();
         renderWorkspace(false);
         const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setGhStatusBadge(`🐙 Pulled: ${filePath} (${timeLabel})`, "ok");
-        showToast(`Pulled latest JSON state from ${owner}/${repo}/${filePath} ⬇️`, "success");
+        setGhStatusBadge(`🐙 Pulled: ${filePath} (${timeLabel})`, "ok", `Pulled from ${owner}/${repo}@${branch}:${filePath}`);
+        showToast(`Pulled latest JSON state from ${owner}/${repo}/${filePath} (${branch}) ⬇️`, "success");
       } catch (err) {
-        setGhStatusBadge(`❌ GitHub Pull Error`, "err");
-        showToast(`GitHub pull error: ${err.message}`, "warning");
+        const detail = err && err.message ? err.message : "Unknown GitHub API error";
+        setGhStatusBadge(`❌ GitHub Pull Error`, "err", detail);
+        showToast(`GitHub pull error: ${detail}`, "warning");
       }
     }
 
@@ -1628,7 +1705,7 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(8px)";
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3600);
     }
 
     function escapeHtml(value) {
@@ -3170,11 +3247,12 @@
       const apiKeyInput = document.getElementById("gemini-api-key-input");
 
       function readGhFormIntoState() {
+        const normalizedFilePath = normalizeGitHubFilePath(document.getElementById("gh-path-input")?.value);
         state.github = {
           owner: (document.getElementById("gh-owner-input")?.value || "").trim() || "RayanBuRakan",
           repo: (document.getElementById("gh-repo-input")?.value || "").trim() || "Rosen-BuRakan",
           branch: (document.getElementById("gh-branch-input")?.value || "").trim() || "main",
-          filePath: (document.getElementById("gh-path-input")?.value || "").trim() || "Rosen-BuRakan",
+          filePath: normalizedFilePath,
           debounceSec: Math.max(1, Number(document.getElementById("gh-debounce-input")?.value) || 6),
           autosaveEnabled: Boolean(document.getElementById("gh-autosave-enabled")?.checked),
           token: (document.getElementById("gh-token-input")?.value || "").trim()
@@ -3219,12 +3297,14 @@
       document.getElementById("btn-sync-now-gh")?.addEventListener("click", () => {
         readGhFormIntoState();
         saveState(true);
+        refreshGhSettingsUi();
         syncStateToGitHub(false);
       });
 
       document.getElementById("btn-pull-latest-gh")?.addEventListener("click", () => {
         readGhFormIntoState();
         saveState(true);
+        refreshGhSettingsUi();
         pullLatestFromGitHub();
       });
 
@@ -3281,7 +3361,7 @@
               github: {
                 ...base.github,
                 ...(imported.github || {}),
-                filePath: (imported.github && imported.github.filePath) || "Rosen-BuRakan",
+                filePath: normalizeGitHubFilePath(imported.github && imported.github.filePath),
                 token: existingToken
               }
             };
