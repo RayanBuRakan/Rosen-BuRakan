@@ -1,0 +1,53 @@
+{
+  "activeTab": 1,
+  "searchQuery": "",
+  "statusFilter": "all",
+  "completed": [],
+  "bookmarks": [],
+  "notes": {},
+  "tabPdfMeta": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": [],
+    "12": [],
+    "13": [],
+    "14": [],
+    "15": [],
+    "16": [],
+    "17": [],
+    "18": [],
+    "19": []
+  },
+  "chapterPdfLinks": {},
+  "calc": {
+    "weight": 70,
+    "sex": "male",
+    "height": 175,
+    "tbsa": 25,
+    "category": "seizure",
+    "abNa": 136,
+    "abCl": 100,
+    "abHco3": 14,
+    "abGlu": 450,
+    "abCer": 15,
+    "abEer": 10
+  },
+  "geminiApiKey": "",
+  "github": {
+    "owner": "RayanBuRakan",
+    "repo": "Rosen-BuRakan",
+    "branch": "main",
+    "filePath": "Rosen-BuRakan.json",
+    "debounceSec": 6,
+    "autosaveEnabled": true
+  },
+  "syncedAt": "2026-12-03T20:40:38.163Z"
+}
