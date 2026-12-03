@@ -1,25 +1,30 @@
 {
-  "name": "Rosen's Emergency Medicine Master Study Hub",
-  "short_name": "Rosen EM Hub",
-  "description": "دليل مراجعة طب الطوارئ الشامل (Rosen's Ch. 1–160 + Antidotes + Scores)",
+  "name": "Rosen's Emergency Medicine (10th Ed.) \u2014 Study PWA",
+  "short_name": "Rosen's EM 10e",
+  "description": "Offline-first Progressive Web App for studying Rosen's Emergency Medicine (10th Edition) across 19 tabs and 190 sequential chapters, with per-tab PDF viewer, clinical dosing calculators, and GitHub sync.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
   "orientation": "any",
-  "dir": "rtl",
-  "lang": "ar",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "categories": [
+    "medical",
+    "education",
+    "reference"
+  ],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f172a'/%3E%3Cpath d='M224 112h64v112h112v64H288v112h-64V288H112v-64h112z' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f172a'/%3E%3Cpath d='M224 112h64v112h112v64H288v112h-64V288H112v-64h112z' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
