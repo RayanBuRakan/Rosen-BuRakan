@@ -812,6 +812,7 @@
               ⬇️ Pull Latest from GitHub
             </button>
           </div>
+          <div id="gh-diagnostic-box" class="hidden"></div>
         </div>
 
         <!-- Gemini API Key -->
@@ -1430,13 +1431,19 @@
         .join("/");
     }
 
+    function sanitizeGitHubToken(rawToken) {
+      return String(rawToken || "")
+        .replace(/^[\s"'`]+|[\s"'`]+$/g, "")
+        .replace(/^(Bearer|token)\s+/i, "")
+        .trim();
+    }
+
     function buildGitHubHeaders(token, includeJsonContentType = false) {
-      const cleanToken = String(token || "").trim();
+      const cleanToken = sanitizeGitHubToken(token);
       const authScheme = cleanToken.startsWith("ghp_") || cleanToken.startsWith("gho_") ? "token" : "Bearer";
       const headers = {
         Authorization: `${authScheme} ${cleanToken}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
+        Accept: "application/vnd.github+json"
       };
       if (includeJsonContentType) {
         headers["Content-Type"] = "application/json";
@@ -1498,59 +1505,124 @@
       }
     }
 
-    async function resolveGitHubBranch(owner, repo, preferredBranch, headers) {
+    function setGhDiagnosticMessage(msg, isError = false) {
+      const box = document.getElementById("gh-diagnostic-box");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      box.className = isError
+        ? "rounded-xl px-3.5 py-2.5 text-xs bg-rose-950/70 text-rose-200 border border-rose-500/45 break-words leading-relaxed"
+        : "rounded-xl px-3.5 py-2.5 text-xs bg-emerald-950/70 text-emerald-200 border border-emerald-500/45 break-words leading-relaxed";
+      box.textContent = msg;
+    }
+
+    async function parseGitHubError(res, contextLabel) {
+      const text = await res.text().catch(() => "");
+      let parsed = {};
+      try {
+        parsed = text ? JSON.parse(text) : {};
+      } catch (_) {}
+      const apiMsg = parsed.message || text || `HTTP ${res.status}`;
+      const scopes = res.headers.get("x-oauth-scopes");
+      const scopeHint = scopes !== null ? ` [Token scopes: "${scopes || "none"}"]` : "";
+      if (res.status === 401) {
+        return `${contextLabel}: Bad credentials / expired or invalid token (HTTP 401).`;
+      }
+      if (res.status === 403) {
+        return `${contextLabel}: Permission denied — ${apiMsg} (HTTP 403). Classic tokens need 'repo' scope; fine-grained tokens need 'Contents: Read and write' on this repository.${scopeHint}`;
+      }
+      if (res.status === 404) {
+        return `${contextLabel}: Not found — ${apiMsg} (HTTP 404). Verify Repository Owner/Name and confirm the token has access to this repository.${scopeHint}`;
+      }
+      if (res.status === 422) {
+        return `${contextLabel}: Validation failed — ${apiMsg} (HTTP 422).`;
+      }
+      return `${contextLabel}: ${apiMsg} (HTTP ${res.status})${scopeHint}`;
+    }
+
+    async function resolveGitHubRepoAndBranch(owner, repo, preferredBranch, headers) {
       const repoUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-      const repoRes = await fetch(repoUrl, { headers });
+      let repoRes;
+      try {
+        repoRes = await fetch(repoUrl, { headers, cache: "no-store" });
+      } catch (netErr) {
+        throw new Error(`Network/CORS error reaching api.github.com (${netErr?.message || "Failed to fetch"}). Check your internet connection or any ad-blocker/VPN blocking api.github.com.`);
+      }
       if (!repoRes.ok) {
-        const errBody = await repoRes.json().catch(() => ({}));
-        if (repoRes.status === 404) {
-          throw new Error(`Repository ${owner}/${repo} not found or token lacks Contents access (HTTP 404).`);
-        }
-        if (repoRes.status === 401 || repoRes.status === 403) {
-          throw new Error(errBody.message || `GitHub authentication/permission denied (HTTP ${repoRes.status}). Ensure token has Contents: Read & write.`);
-        }
-        throw new Error(errBody.message || `HTTP ${repoRes.status}`);
+        throw new Error(await parseGitHubError(repoRes, `Repo ${owner}/${repo}`));
       }
       const repoInfo = await repoRes.json();
-      const defaultBranch = (repoInfo.default_branch || "main").trim();
-      if (!preferredBranch) return defaultBranch;
-
-      // Verify whether preferredBranch exists; if 404, fall back to the repo's default_branch
-      const branchUrl = `${repoUrl}/branches/${encodeURIComponent(preferredBranch)}`;
-      const brRes = await fetch(branchUrl, { headers });
-      if (brRes.ok) return preferredBranch;
-      if (brRes.status === 404 && defaultBranch && defaultBranch !== preferredBranch) {
-        return defaultBranch;
+      if (repoInfo.permissions && repoInfo.permissions.push === false) {
+        throw new Error(`Token only has read-only access to ${owner}/${repo}. Grant Contents: Read and write.`);
       }
-      return preferredBranch;
+      const defaultBranch = (repoInfo.default_branch || "main").trim();
+      const targetBranch = preferredBranch || defaultBranch;
+
+      const branchUrl = `${repoUrl}/branches/${encodeURIComponent(targetBranch)}`;
+      const brRes = await fetch(branchUrl, { headers, cache: "no-store" });
+      if (brRes.ok) {
+        return { branch: targetBranch, isEmptyRepo: false };
+      }
+      if (brRes.status === 404) {
+        if (defaultBranch && defaultBranch !== targetBranch) {
+          const defRes = await fetch(`${repoUrl}/branches/${encodeURIComponent(defaultBranch)}`, { headers, cache: "no-store" });
+          if (defRes.ok) {
+            return { branch: defaultBranch, isEmptyRepo: false };
+          }
+        }
+        const allBrRes = await fetch(`${repoUrl}/branches?per_page=1`, { headers, cache: "no-store" });
+        if (allBrRes.ok) {
+          const branches = await allBrRes.json();
+          if (Array.isArray(branches) && branches.length === 0) {
+            return { branch: targetBranch || "main", isEmptyRepo: true };
+          }
+          if (Array.isArray(branches) && branches[0]?.name) {
+            return { branch: branches[0].name, isEmptyRepo: false };
+          }
+        }
+      }
+      return { branch: targetBranch, isEmptyRepo: false };
     }
 
     async function syncStateToGitHub(isSilent = false) {
       const gh = state.github || {};
-      const token = (gh.token || "").trim();
+      const token = sanitizeGitHubToken(gh.token);
       const owner = (gh.owner || "RayanBuRakan").trim();
       const repo = (gh.repo || "Rosen-BuRakan").trim();
       let branch = (gh.branch || "main").trim() || "main";
       const filePath = normalizeGitHubFilePath(gh.filePath);
       gh.filePath = filePath;
+      gh.token = token;
 
       if (!token || !owner || !repo || !filePath) {
         setGhStatusBadge(`🐙 JSON: ${filePath} (Auth Needed)`, "warn");
-        if (!isSilent) showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
+        if (!isSilent) {
+          setGhDiagnosticMessage("Enter your GitHub Personal Access Token in Settings first.", true);
+          showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
+        }
         return;
       }
 
       if (!navigator.onLine) {
         setGhStatusBadge(`🐙 JSON: ${filePath} (Offline)`, "warn");
-        if (!isSilent) showToast("Offline: state saved locally and will sync when online.", "warning");
+        if (!isSilent) {
+          setGhDiagnosticMessage("Browser is offline. Changes are saved locally in localStorage.", true);
+          showToast("Offline: state saved locally and will sync when online.", "warning");
+        }
         return;
       }
 
       setGhStatusBadge(`🐙 Syncing ${filePath}...`, "warn");
-      const headers = buildGitHubHeaders(token, true);
+      const readHeaders = buildGitHubHeaders(token, false);
+      const writeHeaders = buildGitHubHeaders(token, true);
 
       try {
-        branch = await resolveGitHubBranch(owner, repo, branch, buildGitHubHeaders(token, false));
+        const resolved = await resolveGitHubRepoAndBranch(owner, repo, branch, readHeaders);
+        branch = resolved.branch;
         if (state.github && state.github.branch !== branch) {
           state.github.branch = branch;
           const branchEl = document.getElementById("gh-branch-input");
@@ -1562,21 +1634,22 @@
         const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
 
         let sha = "";
-        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
-          headers: buildGitHubHeaders(token, false)
-        });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          if (Array.isArray(existing)) {
-            throw new Error(`Path "${filePath}" is a directory in ${owner}/${repo}. Use a .json file name.`);
+        if (!resolved.isEmptyRepo) {
+          const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, {
+            headers: readHeaders,
+            cache: "no-store"
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            if (Array.isArray(existing)) {
+              throw new Error(`Path "${filePath}" is a folder in ${owner}/${repo}. Use a .json file name.`);
+            }
+            sha = existing.sha || "";
+          } else if (getRes.status !== 404) {
+            throw new Error(await parseGitHubError(getRes, `Lookup ${filePath}`));
           }
-          sha = existing.sha || "";
-        } else if (getRes.status !== 404) {
-          const errBody = await getRes.json().catch(() => ({}));
-          throw new Error(errBody.message || `HTTP ${getRes.status}`);
         }
 
-        // Export clean JSON state without leaking the PAT into the repository file
         const exportPayload = {
           ...state,
           github: {
@@ -1599,36 +1672,40 @@
 
         const putRes = await fetch(apiBase, {
           method: "PUT",
-          headers,
+          headers: writeHeaders,
           body: JSON.stringify(putBody)
         });
 
         if (!putRes.ok) {
-          const errBody = await putRes.json().catch(() => ({}));
-          throw new Error(errBody.message || `HTTP ${putRes.status}`);
+          throw new Error(await parseGitHubError(putRes, `Write ${filePath}`));
         }
 
         const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setGhStatusBadge(`🐙 Synced: ${filePath} (${timeLabel})`, "ok", `Last synced to ${owner}/${repo}@${branch}:${filePath}`);
+        const okMsg = `Synced to ${owner}/${repo}@${branch}:${filePath} at ${timeLabel}`;
+        setGhStatusBadge(`🐙 Synced: ${filePath} (${timeLabel})`, "ok", okMsg);
+        setGhDiagnosticMessage(okMsg, false);
         if (!isSilent) showToast(`Synced JSON state to ${owner}/${repo}/${filePath} (${branch}) ✅`, "success");
       } catch (err) {
         const detail = err && err.message ? err.message : "Unknown GitHub API error";
         setGhStatusBadge(`❌ GitHub Sync Error`, "err", detail);
+        setGhDiagnosticMessage(detail, true);
         showToast(`GitHub sync error: ${detail}`, "warning");
       }
     }
 
     async function pullLatestFromGitHub() {
       const gh = state.github || {};
-      const token = (gh.token || "").trim();
+      const token = sanitizeGitHubToken(gh.token);
       const owner = (gh.owner || "RayanBuRakan").trim();
       const repo = (gh.repo || "Rosen-BuRakan").trim();
       let branch = (gh.branch || "main").trim() || "main";
       const filePath = normalizeGitHubFilePath(gh.filePath);
       gh.filePath = filePath;
+      gh.token = token;
 
       if (!token || !owner || !repo || !filePath) {
         setGhStatusBadge(`🐙 JSON: ${filePath} (Auth Needed)`, "warn");
+        setGhDiagnosticMessage("Enter your GitHub Personal Access Token in Settings first.", true);
         showToast("Enter your GitHub Personal Access Token in Settings first.", "warning");
         return;
       }
@@ -1637,17 +1714,20 @@
       const headers = buildGitHubHeaders(token, false);
 
       try {
-        branch = await resolveGitHubBranch(owner, repo, branch, headers);
+        const resolved = await resolveGitHubRepoAndBranch(owner, repo, branch, headers);
+        branch = resolved.branch;
+        if (resolved.isEmptyRepo) {
+          throw new Error(`Repository ${owner}/${repo} is currently empty. Click "Sync Now to GitHub" first to create ${filePath}.`);
+        }
         const encodedPath = encodeGitHubFilePath(filePath);
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
 
-        const res = await fetch(apiUrl, { headers });
+        const res = await fetch(apiUrl, { headers, cache: "no-store" });
         if (!res.ok) {
-          const errBody = await res.json().catch(() => ({}));
           if (res.status === 404) {
             throw new Error(`File "${filePath}" not found yet on branch "${branch}". Click "Sync Now to GitHub" first to create it.`);
           }
-          throw new Error(errBody.message || `HTTP ${res.status}`);
+          throw new Error(await parseGitHubError(res, `Pull ${filePath}`));
         }
         const data = await res.json();
         const remote = JSON.parse(base64ToUtf8(data.content || ""));
@@ -1679,11 +1759,14 @@
         refreshGhSettingsUi();
         renderWorkspace(false);
         const timeLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setGhStatusBadge(`🐙 Pulled: ${filePath} (${timeLabel})`, "ok", `Pulled from ${owner}/${repo}@${branch}:${filePath}`);
+        const okMsg = `Pulled from ${owner}/${repo}@${branch}:${filePath} at ${timeLabel}`;
+        setGhStatusBadge(`🐙 Pulled: ${filePath} (${timeLabel})`, "ok", okMsg);
+        setGhDiagnosticMessage(okMsg, false);
         showToast(`Pulled latest JSON state from ${owner}/${repo}/${filePath} (${branch}) ⬇️`, "success");
       } catch (err) {
         const detail = err && err.message ? err.message : "Unknown GitHub API error";
         setGhStatusBadge(`❌ GitHub Pull Error`, "err", detail);
+        setGhDiagnosticMessage(detail, true);
         showToast(`GitHub pull error: ${detail}`, "warning");
       }
     }
