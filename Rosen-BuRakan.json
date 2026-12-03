@@ -1,5 +1,5 @@
 {
-  "activeTab": 2,
+  "activeTab": 4,
   "searchQuery": "",
   "statusFilter": "all",
   "completed": [],
@@ -98,5 +98,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:53:33.621Z"
+  "syncedAt": "2026-12-03T20:53:47.135Z"
 }
