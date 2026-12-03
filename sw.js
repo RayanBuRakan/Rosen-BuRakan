@@ -1,5 +1,5 @@
-/* Rosen's Emergency Medicine (10th Ed.) — Offline Service Worker */
-const CACHE_VERSION = 'Rosen-BuRakan-v1.0.0';
+/* Rosen's Emergency Medicine (10th Ed.) — Offline Service Worker (Rosen-BuRakan) */
+const CACHE_VERSION = 'rosens-em-10e-Rosen-BuRakan-v3.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -48,8 +48,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+          }
           return response;
         })
         .catch(() => caches.match('./index.html'))
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin assets: Cache-first with background refresh (Stale-While-Revalidate)
+  // Same-origin GET assets: Cache-first with background refresh
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -76,7 +78,6 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Allow the app to trigger immediate SW activation
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
