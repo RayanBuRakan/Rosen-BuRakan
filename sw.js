@@ -1,5 +1,5 @@
 /* Rosen's Emergency Medicine (10th Ed.) — Offline Service Worker */
-const CACHE_VERSION = 'rosens-em-10e-v1.0.0';
+const CACHE_VERSION = 'Rosen-BuRakan-v1.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
