@@ -1337,6 +1337,7 @@
             tabId: t,
             name: item.name,
             size: Number(item.size) || 0,
+            repoPath: typeof item.repoPath === "string" ? item.repoPath : undefined,
             addedAt: item.addedAt || new Date().toISOString()
           }));
       }
@@ -1826,9 +1827,7 @@
       if (session.objectUrl) {
         try {
           URL.revokeObjectURL(session.objectUrl);
-        } catch (_) {
-          // Ignore revoke errors
-        }
+        } catch (_) {}
         session.objectUrl = null;
       }
       session.fallbackUrl = null;
@@ -1859,6 +1858,10 @@
     }
 
     async function saveTabPdfToDb(tabId, pdfId, name, fileOrBlob) {
+      // Read into ArrayBuffer first so iOS Safari / WebKit reliably persists binary data in IndexedDB
+      const buffer = fileOrBlob instanceof ArrayBuffer
+        ? fileOrBlob
+        : await fileOrBlob.arrayBuffer();
       const db = await openPdfDb();
       return new Promise((resolve, reject) => {
         try {
@@ -1868,7 +1871,8 @@
             id: pdfId,
             tabId: Number(tabId),
             name,
-            blob: fileOrBlob,
+            buffer,
+            mimeType: "application/pdf",
             savedAt: Date.now()
           });
           tx.oncomplete = () => resolve();
@@ -1887,7 +1891,16 @@
           const tx = db.transaction(PDF_STORE_NAME, "readonly");
           const store = tx.objectStore(PDF_STORE_NAME);
           const req = store.get(pdfId);
-          req.onsuccess = () => resolve(req.result || null);
+          req.onsuccess = () => {
+            const rec = req.result || null;
+            if (!rec) return resolve(null);
+            if (rec.buffer instanceof ArrayBuffer) {
+              rec.blob = new Blob([rec.buffer], { type: rec.mimeType || "application/pdf" });
+            } else if (rec.buffer && rec.buffer.buffer instanceof ArrayBuffer) {
+              rec.blob = new Blob([rec.buffer], { type: rec.mimeType || "application/pdf" });
+            }
+            resolve(rec);
+          };
           req.onerror = () => reject(req.error || new Error("Failed to read PDF from IndexedDB."));
         } catch (err) {
           reject(err);
@@ -1908,6 +1921,119 @@
           reject(err);
         }
       });
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const sub = bytes.subarray(i, i + chunkSize);
+        bin += String.fromCharCode.apply(null, sub);
+      }
+      return btoa(bin);
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function buildGitHubPdfRepoPath(tabId, pdfId, fileName) {
+      const safeName = String(fileName || "document.pdf")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "document.pdf";
+      return `pdfs/tab-${Number(tabId)}/${pdfId}_${safeName}`;
+    }
+
+    async function uploadPdfBinaryToGitHub(tabId, pdfId, fileName, buffer) {
+      const gh = state.github || {};
+      const token = sanitizeGitHubToken(gh.token);
+      const owner = (gh.owner || "RayanBuRakan").trim();
+      const repo = (gh.repo || "Rosen-BuRakan").trim();
+      if (!token || !owner || !repo) return null;
+
+      // GitHub Contents API supports files up to ~100 MB (base64 < 100 MB -> raw < 70 MB)
+      if (buffer.byteLength > 65 * 1024 * 1024) {
+        throw new Error(`"${fileName}" exceeds 65 MB GitHub Contents API limit; kept locally in IndexedDB only.`);
+      }
+
+      const readHeaders = buildGitHubHeaders(token, false);
+      const writeHeaders = buildGitHubHeaders(token, true);
+      const resolved = await resolveGitHubRepoAndBranch(owner, repo, (gh.branch || "main").trim() || "main", readHeaders);
+      const branch = resolved.branch;
+      const repoPath = buildGitHubPdfRepoPath(tabId, pdfId, fileName);
+      const encodedPath = encodeGitHubFilePath(repoPath);
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+      let sha = "";
+      if (!resolved.isEmptyRepo) {
+        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers: readHeaders, cache: "no-store" });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha || "";
+        }
+      }
+
+      const putBody = {
+        message: `Sync Tab ${tabId} PDF: ${fileName}`,
+        content: arrayBufferToBase64(buffer),
+        branch
+      };
+      if (sha) putBody.sha = sha;
+
+      const putRes = await fetch(apiBase, {
+        method: "PUT",
+        headers: writeHeaders,
+        body: JSON.stringify(putBody)
+      });
+      if (!putRes.ok) {
+        throw new Error(await parseGitHubError(putRes, `Upload PDF ${fileName}`));
+      }
+      return repoPath;
+    }
+
+    async function downloadPdfBinaryFromGitHub(tabId, meta) {
+      const gh = state.github || {};
+      const token = sanitizeGitHubToken(gh.token);
+      const owner = (gh.owner || "RayanBuRakan").trim();
+      const repo = (gh.repo || "Rosen-BuRakan").trim();
+      if (!token || !owner || !repo) return null;
+
+      const repoPath = meta.repoPath || buildGitHubPdfRepoPath(tabId, meta.id, meta.name);
+      const readHeaders = buildGitHubHeaders(token, false);
+      const resolved = await resolveGitHubRepoAndBranch(owner, repo, (gh.branch || "main").trim() || "main", readHeaders);
+      const branch = resolved.branch;
+      const encodedPath = encodeGitHubFilePath(repoPath);
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers: readHeaders, cache: "no-store" });
+      if (!getRes.ok) return null;
+
+      const info = await getRes.json();
+      let buffer = null;
+      if (info.content) {
+        buffer = base64ToArrayBuffer(info.content);
+      } else if (info.sha) {
+        const blobRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${encodeURIComponent(info.sha)}`, {
+          headers: readHeaders,
+          cache: "no-store"
+        });
+        if (blobRes.ok) {
+          const blobData = await blobRes.json();
+          if (blobData.content) buffer = base64ToArrayBuffer(blobData.content);
+        }
+      }
+      if (!buffer) return null;
+
+      meta.repoPath = repoPath;
+      await saveTabPdfToDb(tabId, meta.id, meta.name, buffer);
+      saveState(true);
+      return new Blob([buffer], { type: "application/pdf" });
     }
 
     function createBlobUrlWithFallback(blob) {
@@ -1936,7 +2062,7 @@
       return total;
     }
 
-    async function handleTabPdfUpload(tabId, fileList) {
+    async function handleTabPdfUpload(tabId, fileList, replacePdfId = null) {
       const targetTab = Math.min(19, Math.max(1, Number(tabId) || state.activeTab));
       const allFiles = Array.from(fileList || []);
       const pdfFiles = allFiles.filter(
@@ -1956,16 +2082,45 @@
       let lastPdfId = null;
 
       for (const file of pdfFiles) {
-        const pdfId = `tab_${targetTab}_pdf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const pdfId = replacePdfId || `tab_${targetTab}_pdf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         try {
-          await saveTabPdfToDb(targetTab, pdfId, file.name, file);
-          state.tabPdfMeta[targetTab].unshift({
-            id: pdfId,
-            tabId: targetTab,
-            name: file.name,
-            size: file.size,
-            addedAt: new Date().toISOString()
-          });
+          const buffer = await file.arrayBuffer();
+          await saveTabPdfToDb(targetTab, pdfId, file.name, buffer);
+
+          let repoPath = null;
+          if ((state.github?.token || "").trim() && navigator.onLine) {
+            try {
+              setGhStatusBadge(`🐙 Uploading ${file.name}...`, "warn");
+              repoPath = await uploadPdfBinaryToGitHub(targetTab, pdfId, file.name, buffer);
+            } catch (ghErr) {
+              console.warn("GitHub PDF binary sync skipped:", ghErr);
+              showToast(`Saved locally in Tab ${targetTab}; GitHub PDF sync note: ${ghErr.message}`, "warning");
+            }
+          }
+
+          if (replacePdfId) {
+            const idx = state.tabPdfMeta[targetTab].findIndex((p) => p.id === replacePdfId);
+            const updatedEntry = {
+              id: pdfId,
+              tabId: targetTab,
+              name: file.name,
+              size: file.size,
+              repoPath: repoPath || (idx >= 0 ? state.tabPdfMeta[targetTab][idx].repoPath : undefined),
+              addedAt: new Date().toISOString()
+            };
+            if (idx >= 0) state.tabPdfMeta[targetTab][idx] = updatedEntry;
+            else state.tabPdfMeta[targetTab].unshift(updatedEntry);
+            replacePdfId = null;
+          } else {
+            state.tabPdfMeta[targetTab].unshift({
+              id: pdfId,
+              tabId: targetTab,
+              name: file.name,
+              size: file.size,
+              repoPath: repoPath || undefined,
+              addedAt: new Date().toISOString()
+            });
+          }
           uploadedCount++;
           lastPdfId = pdfId;
         } catch (err) {
@@ -1983,11 +2138,24 @@
         renderTabsBar();
         renderActiveTabBanner();
         renderTabPdfSection();
-        showToast(`Uploaded ${uploadedCount} PDF${uploadedCount > 1 ? "s" : ""} strictly to Tab ${targetTab} 📄`, "success");
+        showToast(`Saved ${uploadedCount} PDF${uploadedCount > 1 ? "s" : ""} in Tab ${targetTab} 📄`, "success");
         if (lastPdfId && state.activeTab === targetTab) {
           await openTabPdfInViewer(targetTab, lastPdfId, 1);
         }
       }
+    }
+
+    function promptReuploadForTabPdf(tabId, pdfId, expectedName) {
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = "application/pdf,.pdf";
+      picker.onchange = () => {
+        if (picker.files && picker.files.length > 0) {
+          handleTabPdfUpload(tabId, picker.files, pdfId);
+        }
+      };
+      showToast(`Select "${expectedName}" to restore it in Tab ${tabId}...`, "info");
+      picker.click();
     }
 
     async function openTabPdfInViewer(tabId, pdfId, pageNum = 1) {
@@ -2001,16 +2169,25 @@
       }
 
       try {
-        const record = await getTabPdfFromDb(pdfId);
-        if (!record || !record.blob) {
-          showToast(`Stored PDF data missing for "${meta.name}" in Tab ${targetTab}. Please re-upload.`, "warning");
+        let record = await getTabPdfFromDb(pdfId);
+        let blob = record && record.blob ? record.blob : null;
+
+        // If missing locally (e.g., pulled JSON metadata onto iPhone from another device, or iOS cleared local storage), try restoring from GitHub repo!
+        if (!blob && (state.github?.token || "").trim() && navigator.onLine) {
+          showToast(`Fetching "${meta.name}" from GitHub into Tab ${targetTab}...`, "info");
+          blob = await downloadPdfBinaryFromGitHub(targetTab, meta);
+        }
+
+        if (!blob) {
+          // Prompt user to re-attach the local PDF file directly instead of leaving them stuck
+          promptReuploadForTabPdf(targetTab, pdfId, meta.name);
           return;
         }
 
         const session = getTabViewerSession(targetTab);
         revokeSessionUrls(session);
 
-        const { primaryUrl, fallbackUrl } = createBlobUrlWithFallback(record.blob);
+        const { primaryUrl, fallbackUrl } = createBlobUrlWithFallback(blob);
         if (!primaryUrl && !fallbackUrl) {
           showToast(`Unable to create viewer URL for "${meta.name}".`, "warning");
           return;
@@ -2028,7 +2205,7 @@
         }
       } catch (err) {
         console.warn(`Failed to open PDF in Tab ${targetTab} viewer:`, err);
-        showToast(`Error opening "${meta.name}" in Tab ${targetTab} viewer.`, "warning");
+        showToast(`Error opening "${meta.name}" in Tab ${targetTab}: ${err?.message || "viewer error"}`, "warning");
       }
     }
 
@@ -2045,7 +2222,6 @@
 
       state.tabPdfMeta[targetTab] = list.filter((p) => p.id !== pdfId);
 
-      // Remove chapter links that pointed to this deleted PDF in this tab
       Object.keys(state.chapterPdfLinks).forEach((chKey) => {
         const link = state.chapterPdfLinks[chKey];
         if (link && link.pdfId === pdfId && Number(link.tabId) === targetTab) {
@@ -2094,6 +2270,7 @@
         } else {
           listEl.innerHTML = tabPdfs.map((pdf) => {
             const isActiveInTab = session.pdfId === pdf.id;
+            const cloudBadge = pdf.repoPath ? ` • <span class="text-emerald-300">☁️ Cloud</span>` : "";
             return `
               <div class="bg-obsidian border ${isActiveInTab ? "border-gold" : "border-slate-800"} rounded-xl p-3.5 flex items-center justify-between gap-3">
                 <div class="min-w-0 space-y-0.5">
@@ -2101,12 +2278,15 @@
                     📄 ${escapeHtml(pdf.name)}
                   </p>
                   <p class="text-[11px] text-slate-400 tabular-nums">
-                    Tab ${tabNum} • ${formatFileSize(pdf.size)} ${isActiveInTab ? "• <span class='text-goldlight font-bold'>Viewing (p." + escapeHtml(session.page) + ")</span>" : ""}
+                    Tab ${tabNum} • ${formatFileSize(pdf.size)}${cloudBadge} ${isActiveInTab ? "• <span class='text-goldlight font-bold'>Viewing (p." + escapeHtml(session.page) + ")</span>" : ""}
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-tab-view-pdf="${escapeHtml(pdf.id)}" class="tab-view-pdf-btn px-3 py-1.5 rounded-xl bg-gold/20 hover:bg-gold/30 text-goldlight border border-gold/40 text-xs font-bold transition">
                     View
+                  </button>
+                  <button type="button" data-tab-reup-pdf="${escapeHtml(pdf.id)}" data-tab-reup-name="${escapeHtml(pdf.name)}" class="tab-reup-pdf-btn px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold transition" title="Re-upload / Sync PDF file">
+                    🔄
                   </button>
                   <button type="button" data-tab-del-pdf="${escapeHtml(pdf.id)}" class="tab-del-pdf-btn px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition" title="Delete PDF from Tab ${tabNum}">
                     🗑️
@@ -2120,13 +2300,16 @@
             btn.addEventListener("click", () => openTabPdfInViewer(tabNum, btn.dataset.tabViewPdf, 1));
           });
 
+          listEl.querySelectorAll(".tab-reup-pdf-btn").forEach((btn) => {
+            btn.addEventListener("click", () => promptReuploadForTabPdf(tabNum, btn.dataset.tabReupPdf, btn.dataset.tabReupName));
+          });
+
           listEl.querySelectorAll(".tab-del-pdf-btn").forEach((btn) => {
             btn.addEventListener("click", () => removeTabPdf(tabNum, btn.dataset.tabDelPdf));
           });
         }
       }
 
-      // Update Tab-Scoped Viewer Window
       const viewerWindow = document.getElementById("tab-pdf-viewer-window");
       const viewerTitle = document.getElementById("tab-pdf-viewer-title");
       const viewerSubtitle = document.getElementById("tab-pdf-viewer-subtitle");
@@ -2176,7 +2359,6 @@
         if (emptyBox) emptyBox.classList.remove("hidden");
       }
     }
-
     /**
      * 5. RENDERING 19 SEQUENTIAL TABS & CHAPTER OVERVIEW CARDS
      */
