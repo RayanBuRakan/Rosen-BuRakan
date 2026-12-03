@@ -1,17 +1,65 @@
 {
-  "activeTab": 1,
+  "activeTab": 6,
   "searchQuery": "",
   "statusFilter": "all",
   "completed": [],
   "bookmarks": [],
   "notes": {},
   "tabPdfMeta": {
-    "1": [],
-    "2": [],
-    "3": [],
-    "4": [],
-    "5": [],
-    "6": [],
+    "1": [
+      {
+        "id": "tab_1_pdf_1796330699677_ojtqav",
+        "tabId": 1,
+        "name": "1-10.pdf",
+        "size": 3119245,
+        "addedAt": "2026-12-03T20:44:59.720Z"
+      }
+    ],
+    "2": [
+      {
+        "id": "tab_2_pdf_1796330705885_4vfnf8",
+        "tabId": 2,
+        "name": "20.pdf",
+        "size": 3119246,
+        "addedAt": "2026-12-03T20:45:05.911Z"
+      }
+    ],
+    "3": [
+      {
+        "id": "tab_3_pdf_1796330709152_if7mjm",
+        "tabId": 3,
+        "name": "30.pdf",
+        "size": 3119192,
+        "addedAt": "2026-12-03T20:45:09.179Z"
+      }
+    ],
+    "4": [
+      {
+        "id": "tab_4_pdf_1796330712266_f8p4w7",
+        "tabId": 4,
+        "name": "40.pdf",
+        "size": 3119174,
+        "addedAt": "2026-12-03T20:45:12.292Z"
+      }
+    ],
+    "5": [
+      {
+        "id": "tab_5_pdf_1796330715392_hwbgj1",
+        "tabId": 5,
+        "name": "50.pdf",
+        "size": 3119138,
+        "addedAt": "2026-12-03T20:45:15.415Z"
+      }
+    ],
+    "6": [
+      {
+        "id": "tab_6_pdf_1796330718588_tqqqtu",
+        "tabId": 6,
+        "name": "60.pdf",
+        "size": 3119120,
+        "addedAt": "2026-12-03T20:45:18.624Z"
+      }
+    ],
     "7": [],
     "8": [],
     "9": [],
@@ -49,5 +97,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:43:21.297Z"
+  "syncedAt": "2026-12-03T20:45:26.413Z"
 }
