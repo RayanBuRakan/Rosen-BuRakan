@@ -6,7 +6,15 @@
   "bookmarks": [],
   "notes": {},
   "tabPdfMeta": {
-    "1": [],
+    "1": [
+      {
+        "id": "tab_1_pdf_1796330479742_jhmm3n",
+        "tabId": 1,
+        "name": "1-10.pdf",
+        "size": 3119245,
+        "addedAt": "2026-12-03T20:41:19.768Z"
+      }
+    ],
     "2": [],
     "3": [],
     "4": [],
@@ -49,5 +57,5 @@
     "debounceSec": 6,
     "autosaveEnabled": true
   },
-  "syncedAt": "2026-12-03T20:41:17.153Z"
+  "syncedAt": "2026-12-03T20:41:27.191Z"
 }
