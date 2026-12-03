@@ -1,6 +1,6 @@
 {
   "name": "Rosen's Emergency Medicine (10th Ed.) \u2014 Study PWA",
-  "short_name": "Rosen's EM 10e",
+  "short_name": "Rosen-BuRakan",
   "description": "Offline-first Progressive Web App for studying Rosen's Emergency Medicine (10th Edition) across 19 tabs and 190 sequential chapters, with per-tab PDF viewer, clinical dosing calculators, and GitHub sync.",
   "id": "./index.html",
   "start_url": "./index.html",
